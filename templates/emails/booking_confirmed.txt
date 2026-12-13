@@ -1,0 +1,5 @@
+{% extends "emails/base.txt" %}{% load i18n core_tags %}{% block content %}{% blocktranslate %}Mimy has confirmed your booking {{ reference }}.{% endblocktranslate %}
+
+{% translate "Appointment" %}: {{ starts_at|iso|date:"l, j F Y"|digits }}, {{ starts_at|iso|date:"H:i"|digits }}–{{ ends_at|iso|date:"H:i"|digits }}
+
+{% translate "Your invoice is sent separately and is always available in your account. If anything changes, message Mimy in your private chat." %}{% endblock %}{% block action_label %}{% translate "View your booking" %}{% endblock %}

@@ -1,0 +1,25 @@
+{% load i18n %}{% get_current_language as LANG %}<!DOCTYPE html>
+<html lang="{{ LANG }}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{% block subject %}{% endblock %}</title></head>
+<body style="margin:0;padding:0;background:#fbf7f4;color:#2b2225;font-family:'Noto Sans','Noto Sans Bengali',Segoe UI,Arial,sans-serif;line-height:1.6;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fbf7f4;">
+    <tr><td align="center" style="padding:24px 12px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid #e6dad5;border-radius:16px;">
+        <tr><td style="padding:24px 28px 8px;">
+          <p style="margin:0;font-family:Georgia,'Noto Serif Bengali',serif;font-size:22px;color:#2b2225;">{% block brand %}{% if brand == "ferry" %}Ferry{% else %}Mimy's Touchup{% endif %}{% endblock %}</p>
+        </td></tr>
+        <tr><td style="padding:8px 28px 24px;font-size:15px;">
+          {% if recipient_name %}<p style="margin:0 0 12px;">{% blocktranslate with name=recipient_name %}Hello {{ name }},{% endblocktranslate %}</p>{% endif %}
+          {% block content %}{% endblock %}
+          {% block action %}{% if action_url %}
+            <p style="margin:24px 0 8px;"><a href="{{ site_url }}{{ action_url }}" style="display:inline-block;background:#8e4a5f;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:600;">{% block action_label %}{% translate "Open in your account" %}{% endblock %}</a></p>
+          {% endif %}{% endblock %}
+        </td></tr>
+        <tr><td style="padding:16px 28px 24px;border-top:1px solid #e6dad5;font-size:12px;color:#6b5c60;">
+          {% translate "You're receiving this because you have an account with Mimy's Touchup. Your messages and documents are always available in your account." %}
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>

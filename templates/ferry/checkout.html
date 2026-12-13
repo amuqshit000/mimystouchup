@@ -1,0 +1,90 @@
+{% extends "ferry/base_ferry.html" %}
+{% load i18n core_tags %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block title %}{% translate "Checkout" %} · Ferry{% endblock %}
+
+{% block ferry_content %}
+<section class="container-page py-12 md:py-16">
+  <nav class="text-sm" aria-label="{% translate 'Checkout steps' %}">
+    <ol class="flex flex-wrap gap-2 text-muted">
+      <li><a href="{% url 'ferry:cart' %}">{% translate "Cart" %}</a></li>
+      <li aria-hidden="true">›</li><li aria-current="step" class="font-semibold text-ink">{% translate "Delivery and payment" %}</li>
+      <li aria-hidden="true">›</li><li>{% translate "Review" %}</li>
+    </ol>
+  </nav>
+  <h1 class="heading-xl mt-3">{% translate "Delivery and payment" %}</h1>
+
+  {% if form.errors %}
+    <div class="card mt-8 max-w-3xl border-red-300 p-5" role="alert" aria-labelledby="error-summary" tabindex="-1" data-autofocus>
+      <h2 id="error-summary" class="font-semibold text-red-800">{% translate "Please check the following" %}</h2>
+      <ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-red-800">
+        {% for field in form %}{% for error in field.errors %}<li><a href="#{% if field.name == 'payment_method' %}id_payment_method_0{% else %}{{ field.id_for_label }}{% endif %}">{{ field.label }}: {{ error }}</a></li>{% endfor %}{% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  <div class="mt-8 grid gap-8 lg:grid-cols-3">
+    <form method="post" class="form-stack grid min-w-0 gap-8 lg:col-span-2" novalidate>
+      {% csrf_token %}
+      <fieldset class="card p-6">
+        <legend class="px-1"><h2 class="heading-md">{% translate "Where should we deliver?" %}</h2></legend>
+        <div class="grid gap-4 sm:grid-cols-2">
+          {% include "partials/field.html" with field=form.recipient_name %}
+          {% include "partials/field.html" with field=form.recipient_phone %}
+        </div>
+        <div class="mt-4 space-y-4">
+          {% include "partials/field.html" with field=form.address %}
+          {% include "partials/field.html" with field=form.district %}
+          {% include "partials/field.html" with field=form.delivery_notes %}
+        </div>
+        <p class="mt-4 text-sm text-muted">{% translate "Delivery area" %}: <strong>{{ priced.zone|tr:"name" }}</strong> ({{ priced.delivery_fee_paisa|bdt }}) · <a href="{% url 'ferry:cart' %}">{% translate "Change" %}</a></p>
+      </fieldset>
+
+      <fieldset class="card p-6" aria-describedby="pay-note">
+        <legend class="px-1"><h2 class="heading-md">{% translate "How would you like to pay?" %}</h2></legend>
+        <ul class="space-y-3">
+          {% for radio in form.payment_method %}
+            {% with plan=plans|get_item:radio.data.value %}
+              <li><label for="{{ radio.id_for_label }}" class="mb-0 flex cursor-pointer gap-3 border border-line p-4 font-normal hover:bg-surface-2 has-[:checked]:border-accent has-[:checked]:bg-accent/10">
+                {{ radio.tag }}
+                <span class="min-w-0 flex-1">
+                  <span class="block font-semibold">{{ radio.choice_label }}</span>
+                  <span class="mt-1 block text-sm text-muted">{% if radio.data.value == "cod" %}{% blocktranslate with up=plan.upfront_paisa|bdt rest=plan.balance_paisa|bdt pct=advance_percent|digits %}{{ up }} advance by bKash now ({{ pct }}% of the items + delivery), {{ rest }} in cash to the courier.{% endblocktranslate %}{% else %}{% blocktranslate with up=plan.upfront_paisa|bdt %}{{ up }} by bKash before we pack your order.{% endblocktranslate %}{% endif %}</span>
+                </span>
+              </label></li>
+            {% endwith %}
+          {% endfor %}
+        </ul>
+        {{ form.payment_method.errors }}
+        <p id="pay-note" class="mt-3 text-xs text-muted">{% translate "After you place the order, your order page shows how to pay by bKash. You only ever share the transaction ID: never your PIN or a code." %}</p>
+      </fieldset>
+
+      <div class="card p-6">
+        {% include "partials/field.html" with field=form.discount_code %}
+        <p class="text-xs text-muted">{% translate "The discount comes off the item price (not delivery). You'll see it on the next page before you place the order." %}</p>
+      </div>
+
+      {% if form.accept_policies %}
+        <div class="card p-6">
+          <label for="{{ form.accept_policies.id_for_label }}" class="mb-0 flex items-start gap-3 font-normal">{{ form.accept_policies }} <span>{% translate "I have read the return, exchange and cancellation policy" %} (<a href="{% url 'ferry:policies' %}" target="_blank" rel="noopener">{% translate "read it" %}<span class="sr-only"> ({% translate "opens in a new tab" %})</span></a>)</span></label>
+          {{ form.accept_policies.errors }}
+        </div>
+      {% endif %}
+
+      <div class="flex flex-wrap items-center gap-4">
+        <button type="submit" class="btn-primary">{% translate "Continue to review" %}</button>
+        <a href="{% url 'ferry:cart' %}" class="btn-quiet">{% translate "Back to cart" %}</a>
+      </div>
+    </form>
+
+    <aside class="card h-fit p-6" aria-labelledby="sum-h">
+      <h2 id="sum-h" class="heading-md">{% translate "Your order" %}</h2>
+      <div class="mt-3">{% include "ferry/_order_lines.html" %}</div>
+      <dl class="mt-3 space-y-2 border-t border-line pt-3 text-sm">
+        <div class="flex justify-between"><dt>{% translate "Delivery" %} ({{ priced.zone|tr:"name" }})</dt><dd>{{ priced.delivery_fee_paisa|bdt }}</dd></div>
+        <div class="flex justify-between text-base font-semibold"><dt>{% translate "Total" %}</dt><dd>{{ priced.total_paisa|bdt }}</dd></div>
+      </dl>
+    </aside>
+  </div>
+</section>
+{% endblock %}

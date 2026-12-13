@@ -1,0 +1,38 @@
+{% load i18n core_tags chat_tags %}
+{% with mine=m|is_mine:user %}
+{% if m.sender == "system" %}
+  <div id="msg-{{ m.pk }}" class="my-3 text-center" {% if oob %}hx-swap-oob="outerHTML"{% endif %}>
+    <p class="inline-block rounded-full bg-surface-2 px-4 py-1.5 text-xs text-muted"><span class="sr-only">{% translate "Update" %}: </span>{{ m.body|linebreaksbr }}</p>
+  </div>
+{% else %}
+  <article id="msg-{{ m.pk }}" class="my-3 flex {% if mine %}justify-end{% endif %}" {% if oob %}hx-swap-oob="outerHTML"{% endif %} aria-label="{% if mine %}{% translate 'You' %}{% elif m.sender == 'ai' %}{% translate 'Automatic reply' %}{% elif m.sender == 'staff' %}{% if viewer_is_staff %}{{ m.author.get_full_name }}{% else %}{% translate 'Mimy' %}{% endif %}{% else %}{{ m.author.get_full_name }}{% endif %}">
+    <div class="max-w-[85%] rounded-2xl px-4 py-3 {% if mine %}bg-accent text-accent-ink{% elif m.sender == 'ai' %}border border-dashed border-highlight bg-raised{% else %}border border-line bg-raised{% endif %}">
+      <p class="text-xs font-semibold {% if mine %}text-accent-ink/80{% else %}text-muted{% endif %}">
+        {% if mine %}{% translate "You" %}{% elif m.sender == "ai" %}{% translate "Automatic reply" %}{% elif m.sender == "staff" %}{% if viewer_is_staff %}{{ m.author.get_full_name }}{% else %}{% translate "Mimy" %}{% endif %}{% else %}{{ m.author.get_full_name }}{% endif %}
+        · <time datetime="{{ m.created_at|date:'c' }}">{{ m.created_at|date:"j M, H:i"|digits }}</time>
+      </p>
+      {% if m.body %}<div class="mt-1 break-words">{{ m.body|linebreaksbr }}</div>{% endif %}
+      {% with photos=m.photos.all %}
+        {% if photos %}
+          <ul class="mt-2 grid grid-cols-2 gap-2">
+            {% for p in photos %}
+              <li>
+                {% if p.status == "approved" or viewer_is_staff %}
+                  <a href="{{ p.get_url }}" target="_blank" rel="noopener" class="block">
+                    <img src="{{ p.get_url }}" alt="{% translate 'Photo shared in the chat' %}" class="aspect-square w-full rounded-xl object-cover" loading="lazy" width="200" height="200">
+                  <span class="sr-only"> ({% translate "opens in a new tab" %})</span></a>
+                  {% if viewer_is_staff and p.status != "approved" %}<span class="badge mt-1">{{ p.get_status_display }}</span>{% endif %}
+                {% elif p.status == "rejected" %}
+                  <p class="rounded-xl bg-surface-2 p-3 text-xs text-ink">{% translate "This photo wasn't accepted. You can send a different one." %}</p>
+                {% else %}
+                  <p class="flex aspect-square items-center justify-center rounded-xl bg-surface-2 p-3 text-center text-xs text-muted">{% translate "Photo received. It will appear once it has been checked." %}</p>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      {% endwith %}
+    </div>
+  </article>
+{% endif %}
+{% endwith %}

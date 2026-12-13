@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load i18n core_tags %}
+{% block title %}{{ service|tr:"name" }} · {% translate "Mimy's Touchup" %}{% endblock %}
+{% block meta_description %}{{ service|tr:"summary" }}{% endblock %}
+{% block og_image %}{% if service.image %}<meta property="og:image" content="{{ site_url }}{{ service.image.url }}">{% else %}{{ block.super }}{% endif %}{% endblock %}
+
+{% block content %}
+<section class="container-wide">
+  <div class="hero-card taupe-bg leaf-shadow grid lg:grid-cols-2">
+    <div class="photo-cinematic relative" data-morph-target>
+      {% if service.image %}
+        {% responsive_img service.image alt=service|tr:"image_alt" sizes="(min-width: 1024px) 48vw, 100vw" css="aspect-[4/5] w-full object-cover lg:aspect-auto lg:h-full lg:max-h-[52rem]" width=1000 height=1250 priority=True %}
+      {% else %}
+        <div class="placeholder-img aspect-[4/5] h-full" role="presentation"></div>
+      {% endif %}
+    </div>
+    <div class="relative flex flex-col justify-center px-6 py-14 sm:px-12 lg:px-16 lg:py-20">
+      <nav class="text-sm" aria-label="{% translate 'Breadcrumb' %}">
+        <a href="{% url 'beauty:service_list' %}" class="text-muted no-underline hover:text-ink">{% translate "Services" %}</a>
+        <span aria-hidden="true" class="text-muted"> / </span>
+        <span aria-current="page" class="text-accent">{{ service.get_category_display }}</span>
+      </nav>
+      <h1 class="heading-xl mt-6">{{ service|tr:"name" }}</h1>
+      <p class="mt-6 flex items-baseline gap-3 text-muted">{% translate "Starting from" %} <span class="font-display text-4xl text-ink">{{ service.starting_price_paisa|bdt }}</span></p>
+      <div class="prose-copy mt-6 max-w-lg text-muted">
+        {{ service|tr:"description"|linebreaks }}
+      </div>
+
+      <dl class="mt-8 grid max-w-lg grid-cols-2 gap-px border border-line bg-line text-sm">
+        <div class="bg-surface/70 p-4">
+          <dt class="kicker text-muted">{% translate "Where" %}</dt>
+          <dd class="mt-1.5">
+            {% if service.offers_studio and service.offers_travel %}{% translate "Studio or your venue" %}{% elif service.offers_travel %}{% translate "At your venue" %}{% else %}{% translate "In the studio" %}{% endif %}
+          </dd>
+        </div>
+        <div class="bg-surface/70 p-4">
+          <dt class="kicker text-muted">{% translate "Typical time" %}</dt>
+          <dd class="mt-1.5">{% blocktranslate count minutes=service.typical_duration_minutes %}About {{ minutes }} minute{% plural %}About {{ minutes }} minutes{% endblocktranslate %}</dd>
+        </div>
+      </dl>
+      {% if service.offers_travel %}
+        <p class="mt-3 text-xs text-muted">{% translate "Travel to" %} {% for area in travel_areas %}{{ area|tr:"name" }}{% if not forloop.last %}, {% endif %}{% endfor %} {% translate "is quoted individually." %}</p>
+      {% endif %}
+
+      <div class="mt-9 flex flex-wrap gap-3">
+        <a href="{% url 'beauty:enquiry' %}?service={{ service.slug }}" class="btn-primary">{% translate "Request this service" %}</a>
+        <a href="{% url 'beauty:availability' %}" class="btn-outline">{% translate "Check availability" %}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% with items=service.includes_list %}
+  {% if items %}
+  <section class="container-page section" aria-labelledby="included-h">
+    <div class="grid gap-10 lg:grid-cols-12">
+      <h2 id="included-h" class="heading-lg editorial lg:col-span-4">{% translate "What's" %} {% translate "included" %}.</h2>
+      <ol class="grid gap-px border border-line bg-line sm:grid-cols-2 lg:col-span-8">
+        {% for item in items %}<li class="flex items-baseline gap-4 bg-surface p-6"><span class="font-display text-2xl italic text-accent">{{ forloop.counter|stringformat:"02d"|digits }}</span><span>{{ item }}</span></li>{% endfor %}
+      </ol>
+    </div>
+  </section>
+  {% endif %}
+{% endwith %}
+
+{% if gallery %}
+<section class="container-page {% if not service.includes_list %}section{% else %}pb-8{% endif %}" aria-labelledby="related-work">
+  <div class="section-head">
+    <h2 id="related-work" class="heading-lg editorial">{% translate "Recent" %} {% translate "work" %}.</h2>
+    <a href="{% url 'beauty:portfolio' %}" class="btn-quiet">{% translate "Full portfolio" %}</a>
+  </div>
+  <ul class="mt-10 columns-2 gap-4 md:columns-3">
+    {% for item in gallery %}<li class="mb-4 break-inside-avoid">{% include "partials/gallery_item.html" %}</li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

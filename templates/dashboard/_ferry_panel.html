@@ -1,0 +1,44 @@
+{% load i18n core_tags %}
+{# Quote and order panel on the staff request page (Ferry). #}
+{% if order %}{% include "ferry/_order_panel.html" with staff_view=True order_invoice=invoice %}{% endif %}
+
+<section id="quote" class="card scroll-mt-24 p-6" aria-labelledby="ferry-quote-h">
+  <div class="flex flex-wrap items-baseline justify-between gap-2">
+    <h2 id="ferry-quote-h" class="heading-md">{% if amendment %}{% translate "Changes to the order" %}{% else %}{% translate "Quote" %}{% endif %}</h2>
+    {% if proposed_quote %}<span class="badge">{% blocktranslate with n=proposed_quote.revision|digits %}Version {{ n }}{% endblocktranslate %} · {% include "billing/_quote_status.html" with quote=proposed_quote staff_view=True %}</span>{% endif %}
+  </div>
+
+  {% if proposed_quote %}
+    <div class="mt-4">{% include "billing/_quote_terms.html" with quote=proposed_quote %}</div>
+    {% if amendment %}<p class="mt-3 text-sm text-muted">{% translate "Waiting for the customer. The order keeps its current terms until they accept." %}</p>{% endif %}
+  {% elif order %}
+    <p class="mt-3 text-sm text-muted">{% if order.quote %}{% blocktranslate with n=order.quote.revision|digits %}The order follows the accepted quote version {{ n }}.{% endblocktranslate %}{% else %}{% translate "Ordered at checkout with catalogue prices." %}{% endif %}{% if can_quote %} {% translate "To change items, price, delivery or payment, propose a change: the customer must accept it." %}{% endif %}</p>
+  {% else %}
+    <p class="mt-3 text-sm text-muted">{% translate "No quote sent yet. Confirm availability, fabric and measurements in the chat, then send a quote with the final price, delivery and payment terms." %}</p>
+  {% endif %}
+
+  {% if can_quote %}
+    <p class="mt-5"><a href="{% url 'dashboard:quote_form' req.reference %}" class="{% if proposed_quote or order %}btn-outline{% else %}btn-primary{% endif %}">{% if amendment %}{% translate "Propose a change" %}{% elif quotes %}{% translate "Send a revised quote" %}{% else %}{% translate "Send a quote" %}{% endif %}</a></p>
+  {% endif %}
+
+  {% if quotes %}
+    <details class="mt-5 text-sm">
+      <summary class="cursor-pointer font-semibold">{% translate "All quote versions" %}</summary>
+      <ul class="mt-2 space-y-1">
+        {% for q in quotes %}<li>{% blocktranslate with n=q.revision|digits %}Version {{ n }}{% endblocktranslate %} · {{ q.total_paisa|bdt }} · {% include "billing/_quote_status.html" with quote=q staff_view=True %} · <span class="text-muted">{{ q.created_at|date:"j M, H:i"|digits }}</span></li>{% endfor %}
+      </ul>
+    </details>
+  {% endif %}
+
+  {% if can_cancel_order %}
+    <details class="mt-5">
+      <summary class="cursor-pointer text-sm font-semibold">{% translate "Cancel this order" %}</summary>
+      <form method="post" action="{% url 'dashboard:order_action' req.reference %}" class="form-stack mt-3 space-y-3">
+        {% csrf_token %}<input type="hidden" name="action" value="cancel">
+        {% include "partials/field.html" with field=cancel_order_form.reason %}
+        <p class="text-xs text-muted">{% translate "The invoice is marked cancelled and the customer is emailed once. Refunds of any payment are handled with the payments update." %}</p>
+        <button type="submit" class="btn border border-red-300 text-red-800 hover:bg-red-50">{% translate "Cancel order and notify the customer" %}</button>
+      </form>
+    </details>
+  {% endif %}
+</section>

@@ -1,0 +1,35 @@
+{% extends "accounts/base_account.html" %}
+{% load i18n core_tags %}
+{% block title %}{% translate "Messages" %} · {{ req.reference }}{% endblock %}
+
+{% block account_content %}
+<nav class="text-sm" aria-label="{% translate 'Breadcrumb' %}">
+  <a href="{% url 'account:messages' %}" class="text-muted">{% translate "Messages" %}</a>
+  <span class="text-muted" aria-hidden="true"> / </span><span aria-current="page">{{ req.reference }}</span>
+</nav>
+<div class="mt-3 flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <p class="eyebrow">{{ req.business|tr:"name" }}</p>
+    <h1 class="heading-lg mt-1">{% if req.kind == "beauty" %}{% translate "Chat about your enquiry" %}{% else %}{% translate "Chat about your order" %}{% endif %}</h1>
+  </div>
+  <a href="{{ req.get_absolute_url }}" class="btn-outline">{% translate "View request details" %}</a>
+</div>
+
+<div class="mt-6">
+  {% url 'account:thread' req.reference as post_url %}
+  {% include "workflow/_chat.html" with post_url=post_url thread_closed=False %}
+</div>
+
+{% with biz=req.business %}
+  {% if biz.whatsapp_url or biz.messenger_url or biz.contact_phone %}
+    <div class="mt-6 text-sm text-muted">
+      <p>{% translate "Prefer another app? You can also reach us on:" %}
+        {% if biz.whatsapp_url %}<a href="{{ biz.whatsapp_url }}" rel="noopener" target="_blank">WhatsApp<span class="sr-only"> ({% translate "opens in a new tab" %})</span></a>{% endif %}
+        {% if biz.messenger_url %} · <a href="{{ biz.messenger_url }}" rel="noopener" target="_blank">Messenger<span class="sr-only"> ({% translate "opens in a new tab" %})</span></a>{% endif %}
+        {% if biz.contact_phone %} · <a href="tel:{{ biz.contact_phone }}">{% translate "Phone" %}</a>{% endif %}
+      </p>
+      <p class="mt-1 text-xs">{% blocktranslate with ref=req.reference %}Mention your reference {{ ref }} so Mimy can find your request.{% endblocktranslate %}</p>
+    </div>
+  {% endif %}
+{% endwith %}
+{% endblock %}

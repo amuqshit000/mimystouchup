@@ -1,0 +1,11 @@
+{% extends "accounts/base_account.html" %}
+{% load i18n %}
+{% block title %}{{ invoice.reference }} · {% translate "Invoices" %}{% endblock %}
+{% block account_content %}
+<nav class="no-print flex flex-wrap items-center justify-between gap-3 text-sm" aria-label="{% translate 'Breadcrumb' %}">
+  <p><a href="{% url 'account:invoices' %}" class="text-muted">{% translate "Invoices" %}</a><span class="text-muted" aria-hidden="true"> / </span><span aria-current="page">{{ invoice.reference }}</span></p>
+  <button type="button" class="btn-outline" data-print hidden>{% translate "Print or save as PDF" %}</button>
+</nav>
+<div class="mt-4">{% include "billing/_invoice_document.html" %}</div>
+<p class="no-print mt-4 text-sm"><a href="{{ invoice.request.get_absolute_url }}">{% translate "View the booking" %}</a></p>
+{% endblock %}

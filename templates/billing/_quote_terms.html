@@ -1,0 +1,23 @@
+{% load i18n core_tags %}
+{# When, how long the quote is valid, and the lines. Expects: quote. #}
+<dl class="grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
+  {% if quote.starts_at %}
+    <div><dt class="font-semibold">{% translate "Appointment" %}</dt>
+      <dd class="text-muted"><time datetime="{{ quote.starts_at|date:'c' }}">{{ quote.starts_at|date:"l, j F Y"|digits }}</time><br>{{ quote.starts_at|date:"H:i"|digits }}–{{ quote.ends_at|date:"H:i"|digits }}</dd></div>
+  {% endif %}
+  {% if quote.lead_time %}
+    <div><dt class="font-semibold">{% translate "Ready in" %}</dt><dd class="text-muted">{{ quote.lead_time }}</dd></div>
+  {% endif %}
+  <div><dt class="font-semibold">{% translate "Valid until" %}</dt>
+    <dd class="text-muted"><time datetime="{{ quote.valid_until|date:'c' }}">{{ quote.valid_until|date:"j F Y, H:i"|digits }}</time></dd></div>
+</dl>
+<div class="mt-5">{% include "billing/_lines_table.html" with lines=quote.lines.all doc=quote %}</div>
+{% if quote.payment_method %}
+  <div class="mt-4 rounded-sm border border-line p-4">
+    <p class="text-sm font-semibold">{% if quote.payment_method == "cod" %}{% translate "Payment: cash on delivery" %}{% else %}{% translate "Payment: bKash" %}{% endif %}</p>
+    <div class="mt-2">{% include "ferry/_payment_plan.html" with plan=quote.ferry_plan method=quote.payment_method %}</div>
+  </div>
+{% endif %}
+{% if quote.note %}
+  <div class="mt-4 rounded-sm bg-surface-2 p-4 text-sm"><p class="font-semibold">{% if quote.payment_method %}{% translate "Confirmed details from Ferry" %}{% else %}{% translate "Message from Mimy" %}{% endif %}</p><p class="mt-1">{{ quote.note|linebreaksbr }}</p></div>
+{% endif %}

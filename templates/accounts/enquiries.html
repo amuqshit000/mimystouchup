@@ -1,0 +1,31 @@
+{% extends "accounts/base_account.html" %}
+{% load i18n core_tags %}
+{% block account_content %}
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <h1 class="heading-lg">{% translate "Enquiries" %}</h1>
+  <a href="{% url 'beauty:enquiry' %}" class="btn-primary">{% translate "New enquiry" %}</a>
+</div>
+{% if items %}
+  <ul class="mt-8 space-y-3">
+    {% for r in items %}
+      {% with e=r.beautyenquiry %}
+      <li>
+        <a href="{{ r.get_absolute_url }}" class="card block p-5 no-underline hover:border-accent">
+          <span class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-semibold">{{ r.reference }}</span>
+            <span class="badge">{{ r.customer_status_label }}</span>
+          </span>
+          <span class="mt-2 block text-sm text-muted">
+            {{ e.event_date|date:"j F Y"|digits }} · {% for line in e.lines.all %}{{ line|tr:"service_name" }} × {{ line.client_count|digits }}{% if not forloop.last %}, {% endif %}{% endfor %}
+          </span>
+        </a>
+      </li>
+      {% endwith %}
+    {% endfor %}
+  </ul>
+{% else %}
+  {% url 'beauty:enquiry' as cta_url %}
+  {% translate "No enquiries yet" as t %}{% translate "Pick a date and the services you need, and Mimy will send you a quote." as b %}{% translate "Send an enquiry" as c %}
+  {% include "accounts/_empty_state.html" with empty_title=t empty_body=b empty_url=cta_url empty_cta=c %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,10 @@
+{% load i18n core_tags %}
+{# Priced cart lines for checkout pages. Expects: priced, lang #}
+<ul class="divide-y divide-line text-sm">
+  {% for p in priced.ok_lines %}
+    <li class="flex justify-between gap-3 py-2">
+      <span class="min-w-0">{{ p.product|tr:"name" }} × {{ p.line.quantity|digits }}{% with label=p|options_label_for:lang %}{% if label %}<span class="block text-xs text-muted">{{ label }}</span>{% endif %}{% endwith %}{% if p.product.lead_time_en %}<span class="block text-xs text-muted">{{ p.product.get_availability_display }} · {{ p.product|tr:"lead_time" }}</span>{% endif %}</span>
+      <span class="whitespace-nowrap">{{ p.total_paisa|bdt }}</span>
+    </li>
+  {% endfor %}
+</ul>

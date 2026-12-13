@@ -1,0 +1,50 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load i18n core_tags %}
+{% block title %}{% translate "Inbox" %} · {% translate "Dashboard" %}{% endblock %}
+
+{% block dashboard_content %}
+<h1 class="heading-lg">{% translate "Inbox" %}</h1>
+<p class="mt-2 text-muted">{% translate "Every enquiry and order with its private chat, for both businesses." %}</p>
+
+<form method="get" class="mt-6 flex flex-wrap items-center gap-2" aria-label="{% translate 'Filter the inbox' %}">
+  <a href="?show={{ show }}" class="chip" {% if not brand %}aria-current="true"{% endif %}>{% translate "Both businesses" %}</a>
+  {% for b in brands %}<a href="?brand={{ b.slug }}&amp;show={{ show }}" class="chip" {% if brand == b.slug %}aria-current="true"{% endif %}>{{ b|tr:"name" }}</a>{% endfor %}
+  <span class="mx-2 h-5 w-px bg-line" aria-hidden="true"></span>
+  {% for value, label in filters %}<a href="?show={{ value }}{% if brand %}&amp;brand={{ brand }}{% endif %}" class="chip" {% if show == value %}aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
+</form>
+<form method="get" role="search" class="mt-3 flex max-w-xl flex-wrap gap-2">
+  <label for="inbox-q" class="sr-only">{% translate "Search by reference, name, email or phone" %}</label>
+  <input id="inbox-q" type="search" name="q" value="{{ q }}" placeholder="{% translate 'Reference (e.g. FR-2026-00001), name, email or phone' %}" class="min-w-0 flex-1 rounded-full border border-line bg-raised px-4 py-2 text-sm">
+  <input type="hidden" name="show" value="all">
+  <button type="submit" class="btn-outline">{% translate "Search" %}</button>
+  {% if q %}<a href="?" class="btn-quiet">{% translate "Clear" %}</a>{% endif %}
+</form>
+{% if q %}<p class="mt-3 text-sm text-muted">{% blocktranslate count n=threads|length with q=q shown=threads|length|digits %}{{ shown }} result for "{{ q }}"{% plural %}{{ shown }} results for "{{ q }}"{% endblocktranslate %}</p>{% endif %}
+
+{% if threads %}
+  <ul class="mt-6 space-y-3">
+    {% for t in threads %}
+      {% with r=t.request %}
+      <li>
+        <a href="{% url 'dashboard:request_detail' r.reference %}" class="card block p-5 no-underline hover:border-accent {% if t.unread %}border-accent/60{% endif %}">
+          <span class="flex flex-wrap items-center justify-between gap-2">
+            <span class="eyebrow">{{ r.business|tr:"name" }}</span>
+            <span class="flex flex-wrap gap-2">
+              {% if t.needs_human %}<span class="badge bg-highlight/15 text-highlight">{% translate "Needs a person" %}</span>{% endif %}
+              {% if t.unread %}<span class="badge bg-accent text-accent-ink">{% blocktranslate count n=t.unread %}{{ n }} new{% plural %}{{ n }} new{% endblocktranslate %}</span>{% endif %}
+              <span class="badge">{% include "workflow/_status_label.html" with status=r.status kind=r.kind %}</span>
+            </span>
+          </span>
+          <span class="mt-2 block font-semibold">{{ r.customer.get_full_name }} · {{ r.reference }}</span>
+          <span class="mt-1 block text-sm text-muted">
+            {% if r.kind == "beauty" and r.beautyenquiry %}{% translate "Event" %}: {{ r.beautyenquiry.event_date|date:"j M Y"|digits }} · {% elif r.kind == "ferry" and r.ferryrequest %}{{ r.ferryrequest.get_channel_display }} · {{ r.ferryrequest.total_paisa|bdt }} · {% endif %}{% translate "Last message" %}: {{ t.last_message_at|date:"j M, H:i"|digits }}{% if t.staff_owner %} · {% translate "Handled by" %} {{ t.staff_owner.get_short_name }}{% endif %}
+          </span>
+        </a>
+      </li>
+      {% endwith %}
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="card mt-6 p-8 text-muted">{% translate "Nothing here right now." %}</p>
+{% endif %}
+{% endblock %}

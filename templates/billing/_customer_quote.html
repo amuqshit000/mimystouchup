@@ -1,0 +1,77 @@
+{% load i18n core_tags %}
+{% if live_quote %}
+<section id="quote" class="card mt-6 scroll-mt-24 p-6" aria-labelledby="quote-h">
+  <div class="flex flex-wrap items-baseline justify-between gap-2">
+    <h2 id="quote-h" class="heading-md">{% if amendment %}{% blocktranslate with n=live_quote.revision|digits %}Proposed change to your order (version {{ n }}){% endblocktranslate %}{% else %}{% blocktranslate with n=live_quote.revision|digits %}Your quote (version {{ n }}){% endblocktranslate %}{% endif %}</h2>
+    <span class="badge">{% include "billing/_quote_status.html" with quote=live_quote %}</span>
+  </div>
+  <div class="mt-4">{% include "billing/_quote_terms.html" with quote=live_quote %}</div>
+
+  {% if can_answer_quote %}
+    <div class="mt-6 border-t border-line pt-5">
+      {% if req.kind == "ferry" and amendment %}
+        <p class="text-sm text-muted">{% translate "Your order stays as agreed unless you accept this change. If you accept, the new terms replace the old ones and you get an updated invoice." %}</p>
+      {% elif req.kind == "ferry" %}
+        <p class="text-sm text-muted">{% translate "Accepting places your order and issues the invoice. Then pay the amount shown to start." %}</p>
+      {% else %}
+        <p class="text-sm text-muted">{% translate "Accepting sends your answer to Mimy. She then checks her calendar and confirms the booking. No deposit is needed." %}</p>
+      {% endif %}
+      {% if delivery_form %}
+        <form method="post" action="{% url 'account:quote_accept' req.reference %}" class="form-stack mt-5 space-y-4" novalidate>
+          {% csrf_token %}<input type="hidden" name="revision" value="{{ live_quote.revision }}">
+          <fieldset>
+            <legend class="font-semibold">{% translate "Where should we deliver?" %}</legend>
+            {% if delivery_form.errors %}<p class="mt-2 text-sm text-red-800" role="alert" tabindex="-1" data-autofocus>{% translate "Please correct the highlighted fields." %}</p>{% endif %}
+            <div class="mt-3 grid gap-4 sm:grid-cols-2">
+              {% include "partials/field.html" with field=delivery_form.recipient_name %}
+              {% include "partials/field.html" with field=delivery_form.recipient_phone %}
+            </div>
+            <div class="mt-4 space-y-4">
+              {% include "partials/field.html" with field=delivery_form.address %}
+              {% include "partials/field.html" with field=delivery_form.district %}
+              {% include "partials/field.html" with field=delivery_form.delivery_notes %}
+            </div>
+          </fieldset>
+          <p class="text-xs text-muted">{% url 'ferry:policies' as policies_url %}{% blocktranslate with url=policies_url %}By accepting you agree to Ferry's <a href="{{ url }}">return, exchange and cancellation policy</a>.{% endblocktranslate %}</p>
+          <button type="submit" class="btn-primary w-full sm:w-auto">{% blocktranslate with total=live_quote.total_paisa|bdt %}Accept and place order · {{ total }}{% endblocktranslate %}</button>
+        </form>
+      {% endif %}
+      <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-start">
+        {% if not delivery_form %}
+        <form method="post" action="{% url 'account:quote_accept' req.reference %}">
+          {% csrf_token %}<input type="hidden" name="revision" value="{{ live_quote.revision }}">
+          <button type="submit" class="btn-primary w-full sm:w-auto">{% if amendment %}{% blocktranslate with total=live_quote.total_paisa|bdt %}Accept the change · {{ total }}{% endblocktranslate %}{% else %}{% blocktranslate with total=live_quote.total_paisa|bdt %}Accept quote · {{ total }}{% endblocktranslate %}{% endif %}</button>
+        </form>
+        {% endif %}
+        <details class="w-full sm:w-auto sm:flex-1">
+          <summary class="btn-outline cursor-pointer list-none text-center">{% translate "Ask for changes" %}</summary>
+          <form method="post" action="{% url 'account:quote_changes' req.reference %}" class="form-stack mt-3 space-y-3">
+            {% csrf_token %}<input type="hidden" name="revision" value="{{ live_quote.revision }}">
+            <div><label for="changes-message">{% translate "What would you like to change?" %} <span class="font-normal text-muted">({% translate "optional" %})</span></label>
+              <textarea id="changes-message" name="message" rows="3" maxlength="4000"></textarea></div>
+            <button type="submit" class="btn-outline">{% if req.kind == "ferry" %}{% translate "Send to Ferry" %}{% else %}{% translate "Send to Mimy" %}{% endif %}</button>
+          </form>
+        </details>
+      </div>
+    </div>
+  {% elif live_quote.status == "accepted" and req.status == "accepted" and req.kind == "beauty" %}
+    <p class="mt-5 rounded-sm bg-surface-2 p-4 text-sm">{% translate "You accepted this quote. Mimy will confirm your booking soon; you'll get an email when she does." %}</p>
+  {% endif %}
+</section>
+{% elif req.status == "expired" %}
+<section id="quote" class="card mt-6 p-6"><p class="text-sm">{% if req.kind == "ferry" %}{% translate "Your quote has expired. Message Ferry if you'd still like to order and we can send a new one." %}{% else %}{% translate "Your quote has expired. Message Mimy if you'd still like to book and she can send a new one." %}{% endif %}</p></section>
+{% endif %}
+
+{% if earlier_quotes %}
+<details class="card mt-6 p-6">
+  <summary class="cursor-pointer font-semibold">{% if order %}{% translate "Agreed terms and earlier versions" %}{% else %}{% translate "Earlier quote versions" %}{% endif %}</summary>
+  <ul class="mt-4 space-y-6">
+    {% for q in earlier_quotes %}
+      <li class="border-t border-line pt-4">
+        <p class="flex flex-wrap items-baseline justify-between gap-2 text-sm"><span class="font-semibold">{% blocktranslate with n=q.revision|digits %}Version {{ n }}{% endblocktranslate %} · {{ q.total_paisa|bdt }}</span><span class="badge">{% include "billing/_quote_status.html" with quote=q %}</span></p>
+        <div class="mt-3">{% include "billing/_quote_terms.html" with quote=q %}</div>
+      </li>
+    {% endfor %}
+  </ul>
+</details>
+{% endif %}

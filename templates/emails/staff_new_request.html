@@ -1,0 +1,1 @@
+{% extends "emails/base.html" %}{% load i18n %}{% block content %}<p style="margin:0;">{% blocktranslate %}{{ customer_name }} sent a new request ({{ reference }}) to {{ business }}.{% endblocktranslate %}</p>{% endblock %}{% block action_label %}{% translate "Open in the dashboard" %}{% endblock %}

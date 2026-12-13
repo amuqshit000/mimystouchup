@@ -1,0 +1,39 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load i18n core_tags chat_tags %}
+{% block title %}{% translate "Photo review" %} · {% translate "Dashboard" %}{% endblock %}
+
+{% block dashboard_content %}
+<h1 class="heading-lg">{% translate "Photo review" %}</h1>
+<p class="mt-2 text-muted">{% translate "Customer photos stay private until you approve them. Garment and bridal photos are fine; reject anything unsafe or unrelated." %}</p>
+
+{% if photos %}
+  <ul class="mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+    {% for p in photos %}
+      <li class="card overflow-hidden">
+        <a href="{{ p.get_url }}" target="_blank" rel="noopener"><img src="{{ p.get_url }}" alt="{% translate 'Photo waiting for review' %}" class="aspect-square w-full object-cover" loading="lazy" width="400" height="400"><span class="sr-only"> ({% translate "opens in a new tab" %})</span></a>
+        <div class="p-4 text-sm">
+          <p><span class="font-semibold">{{ p.request.reference }}</span> · {{ p.request.business|tr:"name" }}</p>
+          <p class="text-muted">{{ p.uploaded_by.get_full_name }} · {{ p.created_at|date:"j M, H:i"|digits }} · <span class="badge">{{ p.get_status_display }}</span></p>
+          {% if p.moderation_reason %}<p class="mt-1 text-xs text-muted">{{ p.moderation_reason|reason_label }}</p>{% endif %}
+          <div class="mt-3 flex flex-wrap gap-2">
+            <form method="post" action="{% url 'dashboard:moderate' p.uuid %}">{% csrf_token %}<input type="hidden" name="decision" value="approve"><button type="submit" class="btn-primary px-4 py-2">{% translate "Approve" %}</button></form>
+            <form method="post" action="{% url 'dashboard:moderate' p.uuid %}" class="flex gap-2">{% csrf_token %}<input type="hidden" name="decision" value="reject">
+              <label for="reason-{{ p.pk }}" class="sr-only">{% translate "Reason" %}</label>
+              <input id="reason-{{ p.pk }}" name="reason" maxlength="200" placeholder="{% translate 'Reason (optional)' %}" class="w-32 rounded-lg border border-line bg-raised px-2 text-xs">
+              <button type="submit" class="btn-outline px-4 py-2">{% translate "Reject" %}</button></form>
+          </div>
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="card mt-8 p-8 text-muted">{% translate "No photos are waiting for review." %}</p>
+{% endif %}
+
+{% if recent %}
+  <h2 class="heading-md mt-12">{% translate "Recently reviewed" %}</h2>
+  <ul class="mt-4 space-y-1 text-sm">
+    {% for p in recent %}<li>{{ p.reviewed_at|date:"j M, H:i"|digits }} · {{ p.request.reference }} · {{ p.get_status_display }} · {{ p.reviewed_by.get_short_name }}</li>{% endfor %}
+  </ul>
+{% endif %}
+{% endblock %}

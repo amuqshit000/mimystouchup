@@ -1,0 +1,54 @@
+{% extends "ferry/base_ferry.html" %}
+{% load i18n core_tags %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block title %}{% translate "Review your order" %} · Ferry{% endblock %}
+
+{% block ferry_content %}
+<section class="container-page py-12 md:py-16">
+  <nav class="text-sm" aria-label="{% translate 'Checkout steps' %}">
+    <ol class="flex flex-wrap gap-2 text-muted">
+      <li><a href="{% url 'ferry:cart' %}">{% translate "Cart" %}</a></li>
+      <li aria-hidden="true">›</li><li><a href="{% url 'ferry:checkout' %}">{% translate "Delivery and payment" %}</a></li>
+      <li aria-hidden="true">›</li><li aria-current="step" class="font-semibold text-ink">{% translate "Review" %}</li>
+    </ol>
+  </nav>
+  <h1 class="heading-xl mt-3">{% translate "Review your order" %}</h1>
+  <p class="lead mt-3">{% translate "Check everything below, then place your order. You'll get an invoice straight away." %}</p>
+
+  <div class="mt-8 grid gap-8 lg:grid-cols-3">
+    <div class="min-w-0 space-y-6 lg:col-span-2">
+      <section class="card p-6" aria-labelledby="items-h">
+        <div class="flex flex-wrap items-baseline justify-between gap-2"><h2 id="items-h" class="heading-md">{% translate "Items" %}</h2>
+          <a href="{% url 'ferry:cart' %}" class="text-sm">{% translate "Change" %}<span class="sr-only"> {% translate "items" %}</span></a></div>
+        <div class="mt-3">{% include "ferry/_order_lines.html" %}</div>
+        <dl class="mt-3 space-y-2 border-t border-line pt-3 text-sm">
+          <div class="flex justify-between"><dt>{% translate "Items" %}</dt><dd>{{ priced.subtotal_paisa|bdt }}</dd></div>
+          {% if offer %}<div class="flex justify-between text-accent-strong"><dt>{% blocktranslate with code=offer.label %}Discount ({{ code }}){% endblocktranslate %} · <a href="{% url 'ferry:checkout' %}">{% translate "Change" %}<span class="sr-only"> {% translate "discount code" %}</span></a></dt><dd>−{{ discount_paisa|bdt }}</dd></div>{% endif %}
+          <div class="flex justify-between"><dt>{% translate "Delivery" %} ({{ priced.zone|tr:"name" }})</dt><dd>{{ priced.delivery_fee_paisa|bdt }}</dd></div>
+          <div class="flex justify-between border-t border-line pt-2 text-base font-semibold"><dt>{% translate "Total" %}</dt><dd>{{ plan.total_paisa|bdt }}</dd></div>
+        </dl>
+      </section>
+      <section class="card p-6" aria-labelledby="deliver-h">
+        <div class="flex flex-wrap items-baseline justify-between gap-2"><h2 id="deliver-h" class="heading-md">{% translate "Delivery" %}</h2>
+          <a href="{% url 'ferry:checkout' %}" class="text-sm">{% translate "Change" %}<span class="sr-only"> {% translate "delivery details" %}</span></a></div>
+        <address class="mt-3 text-sm not-italic">
+          <strong>{{ details.recipient_name }}</strong><br>{{ details.recipient_phone }}<br>{{ details.address|linebreaksbr }}<br>{{ details.district }} · {{ priced.zone|tr:"name" }}
+          {% if details.delivery_notes %}<br><span class="text-muted">{{ details.delivery_notes }}</span>{% endif %}
+        </address>
+      </section>
+    </div>
+
+    <aside class="card h-fit p-6" aria-labelledby="pay-h">
+      <h2 id="pay-h" class="heading-md">{% translate "Payment" %}</h2>
+      <p class="mt-1 text-sm text-muted">{% if method == "cod" %}{% translate "Cash on delivery" %}{% else %}{% translate "bKash" %}{% endif %} · <a href="{% url 'ferry:checkout' %}">{% translate "Change" %}<span class="sr-only"> {% translate "payment method" %}</span></a></p>
+      <div class="mt-4">{% include "ferry/_payment_plan.html" %}</div>
+      <p class="mt-4 text-xs text-muted">{% translate "Nothing is made or packed until your payment is checked. Your order page shows how to pay by bKash." %}</p>
+      <form method="post" class="mt-5">
+        {% csrf_token %}<input type="hidden" name="signature" value="{{ signature }}"><input type="hidden" name="submission_key" value="{{ submission_key }}"><input type="hidden" name="discount" value="{{ discount_paisa }}">
+        <button type="submit" class="btn-primary w-full">{% blocktranslate with total=plan.total_paisa|bdt %}Place order · {{ total }}{% endblocktranslate %}</button>
+      </form>
+      <p class="mt-3 text-xs text-muted">{% url 'ferry:policies' as policies_url %}{% blocktranslate with url=policies_url %}By placing the order you agree to Ferry's <a href="{{ url }}">return, exchange and cancellation policy</a>.{% endblocktranslate %}</p>
+    </aside>
+  </div>
+</section>
+{% endblock %}

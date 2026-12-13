@@ -1,0 +1,30 @@
+{% load i18n core_tags %}
+{% comment %} A Ferry piece as a cinematic card: the photo fills it (a second photo fades in on hover), the
+   name and price sit on a dark fade, and the summary slides up on hover (always on touch screens). {% endcomment %}
+<article class="group relative aspect-[3/4] max-h-[min(34rem,66vh)] w-full overflow-hidden bg-noir-2" data-morph data-tilt>
+  <div class="photo-cinematic absolute inset-0">
+    {% with images=product.images.all %}
+      {% if images %}
+        {% with first=images.0 %}{% responsive_img first.image alt=first|tr:"alt" sizes="(min-width: 1024px) 26vw, (min-width: 640px) 45vw, 80vw" css="h-full w-full object-cover transition-transform duration-1000 ease-soft group-hover:scale-110" width=600 height=800 %}{% endwith %}
+        {% if images|length > 1 %}{% with second=images.1 %}{% responsive_img second.image alt="" sizes="(min-width: 1024px) 26vw, (min-width: 640px) 45vw, 80vw" css="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-700 group-hover:opacity-100" width=600 height=800 %}{% endwith %}{% endif %}
+      {% else %}
+        <div class="placeholder-img h-full w-full" role="presentation"></div>
+      {% endif %}
+    {% endwith %}
+  </div>
+  <div class="absolute inset-0 bg-gradient-to-t from-noir via-noir/40 to-transparent" aria-hidden="true"></div>
+  <span class="absolute top-4 left-4 bg-noir/70 px-3 py-1 text-xs text-noir-ink backdrop-blur">{{ product.get_availability_display }}</span>
+  <div class="absolute inset-x-0 bottom-0 p-6 text-noir-ink sm:p-7">
+    <p class="kicker">{{ product.get_category_display }}</p>
+    <h3 class="font-display mt-2 text-3xl leading-tight"><a href="{{ product.get_absolute_url }}" class="text-noir-ink no-underline after:absolute after:inset-0">{{ product|tr:"name" }}</a></h3>
+    {% with summary=product|tr:"summary" %}{% if summary %}
+      <div class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-500 ease-soft group-hover:grid-rows-[1fr] group-focus-within:grid-rows-[1fr] [@media(hover:none)]:grid-rows-[1fr]">
+        <p class="overflow-hidden text-sm text-noir-muted"><span class="block pt-2">{{ summary }}</span></p>
+      </div>
+    {% endif %}{% endwith %}
+    <p class="mt-4 flex items-center justify-between border-t border-noir-ink/20 pt-3 text-sm text-noir-muted">
+      <span>{% if product.price_is_starting %}{% translate "From" %} {% endif %}<span class="price text-lg text-gold">{{ product.base_price_paisa|bdt }}</span></span>
+    </p>
+  </div>
+  <span class="pointer-events-none absolute inset-0 ring-1 ring-noir-ink/10 ring-inset transition duration-500 group-hover:ring-gold/70" aria-hidden="true"></span>
+</article>

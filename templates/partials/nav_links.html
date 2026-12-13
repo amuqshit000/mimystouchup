@@ -1,0 +1,7 @@
+{% load i18n core_tags %}
+<li><a class="nav-link block" href="{% url 'beauty:service_list' %}" {% nav_current 'beauty:service_list' 'beauty:service_detail' %}>{% translate "Services" %}</a></li>
+<li><a class="nav-link block" href="{% url 'beauty:portfolio' %}" {% nav_current 'beauty:portfolio' %}>{% translate "Portfolio" %}</a></li>
+<li><a class="nav-link block" href="{% url 'beauty:availability' %}" {% nav_current 'beauty:availability' %}>{% translate "Availability" %}</a></li>
+<li><a class="nav-link block" href="{% url 'core:about' %}" {% nav_current 'core:about' %}>{% translate "About" %}</a></li>
+<li><a class="nav-link block" href="{% url 'core:contact' %}" {% nav_current 'core:contact' %}>{% translate "Contact" %}</a></li>
+<li><a class="nav-link block" href="{% url 'ferry:landing' %}" {% nav_current 'ferry:*' %}><span class="font-display text-[1.05rem] italic">Ferry</span> <span class="sr-only">{% translate "boutique" %}</span></a></li>

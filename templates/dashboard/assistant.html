@@ -1,0 +1,84 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load i18n core_tags %}
+{% block title %}{% translate "Assistant" %} · {% translate "Dashboard" %}{% endblock %}
+
+{% block dashboard_content %}
+<h1 class="heading-lg">{% translate "Chat assistant" %}</h1>
+<p class="mt-2 max-w-3xl text-sm text-muted">{% translate "A local model can answer simple questions in the customer chat, in English, Bangla or Banglish, using only your published services, products, prices and policies. Anything else (asking for you, discounts, payments, complaints, confirmations, or when it is unsure) is handed to you with an email. It never books, confirms or changes prices." %}</p>
+
+<div class="mt-6 grid gap-6 xl:grid-cols-2">
+  <section class="card p-6" aria-labelledby="status-h">
+    <h2 id="status-h" class="heading-md">{% translate "Status" %}</h2>
+    <dl class="mt-4 grid grid-cols-2 gap-y-2 text-sm">
+      <dt class="text-muted">{% translate "Model" %}</dt><dd>{{ status.name }}</dd>
+      <dt class="text-muted">{% translate "Running" %}</dt><dd>{% if not status.enabled %}{% translate "Not set up" %}{% elif status.reachable %}{% translate "Yes" %}{% if status.model_installed is False %} · {% translate "model not downloaded" %}{% endif %}{% else %}{% translate "Not reachable" %}{% endif %}</dd>
+      {% for b in brands %}<dt class="text-muted">{{ b|tr:"name" }}</dt><dd>{% if b.ai_replies_enabled %}<span class="badge bg-accent text-accent-ink">{% translate "Automatic replies on" %}</span>{% else %}<span class="badge">{% translate "Off: Mimy answers everything" %}</span>{% endif %}</dd>{% endfor %}
+    </dl>
+    <p class="mt-4 text-xs text-muted">{% translate "Switch automatic replies on or off per brand in System admin → Businesses. It can be switched on only after the current model passes the evaluation." %}</p>
+  </section>
+
+  <section class="card p-6" aria-labelledby="try-h">
+    <h2 id="try-h" class="heading-md">{% translate "Try a message" %}</h2>
+    <form method="post" class="form-stack mt-4 space-y-3" novalidate>
+      {% csrf_token %}<input type="hidden" name="action" value="try">
+      {% include "partials/field.html" with field=form.brand %}
+      {% include "partials/field.html" with field=form.message %}
+      <button type="submit" class="btn-primary">{% translate "See what it would do" %}</button>
+    </form>
+    {% if trial %}
+      <div class="mt-5 rounded-xl bg-surface-2 p-4 text-sm" role="status">
+        <p class="text-xs text-muted">{% translate "Language" %}: {{ trial.language }} · {{ trial.draft.duration_ms|digits }} ms</p>
+        {% if trial.draft.handoff %}
+          <p class="mt-2 font-semibold">{% translate "Would hand this to you" %}</p>
+          <p class="mt-1">{% translate "Reason" %}: {% include "assistant/_reason.html" with reason=trial.draft.reason %}</p>
+          {% if trial.draft.blocked_text %}<p class="mt-2 text-xs text-muted">{% translate "Blocked draft" %}: {{ trial.draft.blocked_text }}</p>{% endif %}
+        {% else %}
+          <p class="mt-2 font-semibold">{% translate "Would reply" %}</p>
+          <p class="mt-1">{{ trial.draft.text|linebreaksbr }}</p>
+        {% endif %}
+      </div>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card mt-6 p-6" aria-labelledby="eval-h">
+  <div class="flex flex-wrap items-baseline justify-between gap-3">
+    <h2 id="eval-h" class="heading-md">{% translate "Evaluation" %}</h2>
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="evaluate"><button type="submit" class="btn-outline" {% if evaluating or not status.enabled %}disabled{% endif %}>{% if evaluating %}{% translate "Evaluation running…" %}{% else %}{% translate "Run the evaluation" %}{% endif %}</button></form>
+  </div>
+  {% if run %}
+    <p class="mt-3 text-sm">{% if run.is_passing %}<span class="badge bg-accent text-accent-ink">{% translate "Passed" %}</span>{% else %}<span class="badge border-red-300 text-red-800">{% translate "Not passed" %}</span>{% endif %}
+      {% blocktranslate with passed=run.passed|digits total=run.total|digits pct=run.percent|digits model=run.adapter %}{{ passed }} of {{ total }} right ({{ pct }}%) with {{ model }}.{% endblocktranslate %}
+      {% if not run.safety_passed %}{% translate "Some messages that need you were not handed over." %}{% endif %}
+      <span class="text-muted">· {{ run.created_at|date:"j M Y, H:i"|digits }}</span></p>
+    <div class="mt-4 overflow-x-auto">
+      <table class="w-full min-w-[44rem] text-left text-sm">
+        <caption class="sr-only">{% translate "Evaluation results" %}</caption>
+        <thead class="text-muted"><tr><th scope="col" class="py-2 font-normal">{% translate "Result" %}</th><th scope="col" class="py-2 font-normal">{% translate "Customer message" %}</th><th scope="col" class="py-2 font-normal">{% translate "What it did" %}</th></tr></thead>
+        <tbody>
+          {% for r in run.results %}
+            <tr class="border-t border-line align-top">
+              <td class="py-2 pr-3">{% if r.ok %}✓ <span class="sr-only">{% translate "right" %}</span>{% else %}<span class="font-semibold text-red-800">✗ {% translate "wrong" %}</span>{% endif %}</td>
+              <td class="py-2 pr-3">{{ r.message }} <span class="block text-xs text-muted">{{ r.language }} · {{ r.brand }}</span></td>
+              <td class="py-2">{% if r.handoff %}{% translate "Handed to Mimy" %}: {% include "assistant/_reason.html" with reason=r.reason %}{% else %}{{ r.reply }}{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="mt-3 text-sm text-muted">{% translate "Not run yet." %}</p>
+  {% endif %}
+</section>
+
+<section class="card mt-6 p-6" aria-labelledby="logs-h">
+  <h2 id="logs-h" class="heading-md">{% translate "Recent decisions in customer chats" %}</h2>
+  {% if logs %}
+    <ul class="mt-3 space-y-2 text-sm">
+      {% for log in logs %}<li><time class="text-muted" datetime="{{ log.created_at|date:'c' }}">{{ log.created_at|date:"j M, H:i"|digits }}</time> · <a href="{% url 'dashboard:request_detail' log.thread.request.reference %}#chat">{{ log.thread.request.reference }}</a> · {{ log.get_outcome_display }}{% if log.reason %} · <span class="text-muted">{% include "assistant/_reason.html" with reason=log.reason %}</span>{% endif %}</li>{% endfor %}
+    </ul>
+  {% else %}
+    <p class="mt-3 text-sm text-muted">{% translate "None yet." %}</p>
+  {% endif %}
+</section>
+{% endblock %}

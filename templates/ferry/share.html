@@ -1,0 +1,33 @@
+{% extends "ferry/base_ferry.html" %}
+{% load i18n core_tags %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block title %}{{ req.reference }} · Ferry{% endblock %}
+
+{% block ferry_content %}
+<section class="container-page py-12 md:py-16">
+  <p class="eyebrow">{% translate "Saved" %} · {{ req.reference }}</p>
+  <h1 class="heading-xl mt-3">{% if channel == "messenger" %}{% translate "Send your order on Messenger" %}{% else %}{% translate "Send your order on WhatsApp" %}{% endif %}</h1>
+  <p class="lead mt-4 max-w-2xl">{% blocktranslate with ref=req.reference %}Your cart is saved as request {{ ref }}. Send the message below so we can confirm availability and delivery. You can also chat with us on the website.{% endblocktranslate %}</p>
+
+  <div class="mt-8 grid gap-8 lg:grid-cols-5">
+    <div class="lg:col-span-3">
+      <label for="share-text" class="font-semibold">{% translate "Your message" %}</label>
+      <textarea id="share-text" readonly rows="12" class="mt-2 w-full rounded-sm border border-line bg-raised p-4 font-mono text-sm" aria-describedby="share-privacy">{{ summary }}</textarea>
+      <p id="share-privacy" class="mt-2 text-xs text-muted">{% translate "Only the items, options, prices, delivery area and reference are included: never your address, phone number or measurements." %}</p>
+    </div>
+    <div class="space-y-3 lg:col-span-2">
+      {% if channel == "messenger" %}
+        <button type="button" class="btn-primary w-full" data-copy-target="share-text" data-copied-label="{% translate 'Copied' %}" hidden>{% translate "1. Copy the message" %}</button>
+        {% if messenger_url %}<a href="{{ messenger_url }}" rel="noopener" target="_blank" class="btn-outline w-full">{% translate "2. Open Messenger and paste it" %}<span class="sr-only"> ({% translate "opens in a new tab" %})</span></a>
+        {% else %}<p class="text-sm text-muted">{% translate "Our Messenger link will be added soon. Please use the chat on the website for now." %}</p>{% endif %}
+      {% else %}
+        {% if whatsapp_url %}<a href="{{ whatsapp_url }}" rel="noopener" target="_blank" class="btn-primary w-full">{% translate "Open WhatsApp with this message" %}<span class="sr-only"> ({% translate "opens in a new tab" %})</span></a>
+        {% else %}<p class="text-sm text-muted">{% translate "Our WhatsApp number will be added soon. Please use the chat on the website for now." %}</p>{% endif %}
+        <button type="button" class="btn-outline w-full" data-copy-target="share-text" data-copied-label="{% translate 'Copied' %}" hidden>{% translate "Copy the message" %}</button>
+      {% endif %}
+      <a href="{% url 'account:thread' req.reference %}" class="btn-quiet w-full">{% translate "Chat on the website instead" %}</a>
+      <a href="{{ req.get_absolute_url }}" class="btn-quiet w-full">{% translate "View the request" %}</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

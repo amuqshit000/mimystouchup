@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Availability" %} · {% translate "Mimy's Touchup" %}{% endblock %}
+{% block meta_description %}{% translate "See which dates are open for bridal makeup, henna and hairstyling, then send an enquiry." %}{% endblock %}
+
+{% block content %}
+<section class="container-wide">
+<div class="hero-card taupe-bg leaf-shadow grid gap-6 px-5 py-8 sm:px-10 md:grid-cols-3 md:gap-x-12 md:gap-y-6 lg:px-14 lg:py-10">
+  {# On phones: heading, then the calendar (the task), then the key and the enquiry card. #}
+  <div class="relative md:col-start-1 md:row-start-1 md:self-end">
+    <h1 class="heading-xl editorial">{% translate "Find" %} {% translate "your date" %}.</h1>
+    <p class="mt-5 text-muted">{% translate "Open dates can be requested. Your booking is only confirmed after Mimy reviews your enquiry and you accept the quote." %}</p>
+  </div>
+  <div id="calendar" class="card relative bg-surface/90 p-3 backdrop-blur sm:p-5 md:col-span-2 md:col-start-2 md:row-span-2 md:row-start-1 md:self-center">
+    {% include "beauty/_calendar.html" %}
+  </div>
+  <div class="relative md:col-start-1 md:row-start-2 md:self-start">
+    <ul class="flex flex-wrap gap-x-5 gap-y-2 text-sm md:block md:space-y-2.5">
+      <li class="flex items-center gap-3"><span class="cal-legend cal-available" aria-hidden="true"></span>{% translate "Available to enquire" %}</li>
+      <li class="flex items-center gap-3"><span class="cal-legend cal-limited" aria-hidden="true"></span>{% translate "Some times taken" %}</li>
+      <li class="flex items-center gap-3"><span class="cal-legend cal-unavailable" aria-hidden="true"></span>{% translate "Unavailable" %}</li>
+    </ul>
+    <div class="card mt-6 bg-surface/80 p-5 text-sm">
+      <p class="font-semibold">{% translate "Choose an open date to start your enquiry" %}</p>
+      <p class="mt-1 text-muted">{% translate "Or send an enquiry and pick the date there." %}</p>
+      <a href="{% url 'beauty:enquiry' %}" class="btn-primary mt-4">{% translate "Send an enquiry" %}</a>
+    </div>
+  </div>
+</div>
+</section>
+{% endblock %}

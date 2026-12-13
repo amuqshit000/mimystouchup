@@ -1,0 +1,82 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load i18n core_tags %}
+{% block title %}{% translate "Quote" %} · {{ req.reference }} · {% translate "Dashboard" %}{% endblock %}
+
+{% block dashboard_content %}
+<nav class="text-sm" aria-label="{% translate 'Breadcrumb' %}">
+  <a href="{% url 'dashboard:inbox' %}" class="text-muted">{% translate "Inbox" %}</a><span class="text-muted" aria-hidden="true"> / </span>
+  <a href="{% url 'dashboard:request_detail' req.reference %}" class="text-muted">{{ req.reference }}</a><span class="text-muted" aria-hidden="true"> / </span><span aria-current="page">{% translate "Quote" %}</span>
+</nav>
+<h1 class="heading-lg mt-3">{% if previous %}{% blocktranslate with n=previous.revision|add:1|digits %}Revised quote (version {{ n }}){% endblocktranslate %}{% else %}{% translate "Send a quote" %}{% endif %}</h1>
+<p class="mt-2 text-sm text-muted">{{ req.customer.get_full_name }} · {{ detail.event_date|date:"l, j F Y"|digits }} · {% if detail.location == "travel" %}{{ detail.travel_area|tr:"name" }}{% if detail.venue_name %}, {{ detail.venue_name }}{% endif %}{% else %}{% translate "In the studio" %}{% endif %}</p>
+{% if previous %}<p class="mt-1 text-sm text-muted">{% translate "Sending this replaces the current version. The customer can only accept the newest one." %}</p>{% endif %}
+
+<form method="post" class="form-stack mt-6 space-y-6" novalidate>
+  {% csrf_token %}{{ form.submission_key }}
+  {% if form.non_field_errors %}
+    <div class="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-900" role="alert" tabindex="-1" data-autofocus>
+      {% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}
+      {% if conflicts %}<ul class="mt-2 list-disc pl-5">{% for c in conflicts %}<li>{% include "dashboard/_reservation_label.html" with r=c %}</li>{% endfor %}</ul>{% endif %}
+    </div>
+  {% elif form.errors %}
+    <div class="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-900" role="alert" tabindex="-1" data-autofocus>{% translate "Please correct the highlighted fields." %}</div>
+  {% endif %}
+
+  <fieldset class="card p-6">
+    <legend class="px-1"><h2 class="heading-md">{% translate "Services" %}</h2></legend>
+    <p class="text-sm text-muted">{% translate "Set people to 0 to leave a service out." %}</p>
+    <div class="mt-4 space-y-4">
+      {% for line, qty, price in form.service_rows %}
+        <div class="grid gap-3 sm:grid-cols-[1fr_7rem_10rem] sm:items-end">
+          <p class="font-semibold sm:pb-2">{{ line|tr:"service_name" }} <span class="block text-xs font-normal text-muted">{% blocktranslate with p=line.starting_price_paisa|bdt n=line.client_count|digits %}Asked for {{ n }} · from {{ p }} each{% endblocktranslate %}</span></p>
+          {% include "partials/field.html" with field=qty %}
+          {% include "partials/field.html" with field=price %}
+        </div>
+      {% endfor %}
+    </div>
+  </fieldset>
+
+  <fieldset class="card p-6">
+    <legend class="px-1"><h2 class="heading-md">{% translate "Other charges and discount" %}</h2></legend>
+    <div class="space-y-4">
+      {% if form.travel_fee %}{% include "partials/field.html" with field=form.travel_fee %}{% endif %}
+      {% for desc, qty, price in form.extra_rows %}
+        <div class="grid gap-3 sm:grid-cols-[1fr_7rem_10rem] sm:items-start">
+          {% include "partials/field.html" with field=desc %}
+          {% include "partials/field.html" with field=qty %}
+          {% include "partials/field.html" with field=price %}
+        </div>
+      {% endfor %}
+      {% include "partials/field.html" with field=form.discount %}
+    </div>
+  </fieldset>
+
+  <fieldset class="card p-6">
+    <legend class="px-1"><h2 class="heading-md">{% translate "Time" %}</h2></legend>
+    <div class="grid gap-4 sm:grid-cols-3">
+      {% include "partials/field.html" with field=form.service_date %}
+      {% include "partials/field.html" with field=form.start_time %}
+      {% include "partials/field.html" with field=form.end_time %}
+    </div>
+    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+      {% include "partials/field.html" with field=form.travel_before %}
+      {% include "partials/field.html" with field=form.travel_after %}
+    </div>
+    {% if detail.ready_by %}<p class="mt-3 text-sm text-muted">{% blocktranslate with t=detail.ready_by|time:"H:i"|digits %}The customer wants to be ready by {{ t }}.{% endblocktranslate %}</p>{% endif %}
+  </fieldset>
+
+  <fieldset class="card p-6">
+    <legend class="px-1"><h2 class="heading-md">{% translate "Validity and message" %}</h2></legend>
+    <div class="space-y-4">
+      {% include "partials/field.html" with field=form.valid_until %}
+      {% include "partials/field.html" with field=form.note %}
+    </div>
+  </fieldset>
+
+  <div class="flex flex-wrap items-center gap-3">
+    <button type="submit" class="btn-primary">{% translate "Send quote to the customer" %}</button>
+    <a href="{% url 'dashboard:request_detail' req.reference %}" class="btn-quiet">{% translate "Back" %}</a>
+  </div>
+  <p class="text-xs text-muted">{% translate "The customer sees the services, travel, discount, total, date and time. Travel buffers only block your calendar." %}</p>
+</form>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "emails/base.txt" %}{% load i18n core_tags %}{% block content %}{% if amended %}{% blocktranslate %}Your order {{ reference }} has been updated with the change you accepted. Invoice {{ invoice }} replaces the earlier one.{% endblocktranslate %}{% else %}{% blocktranslate %}Thank you! Your Ferry order {{ reference }} is placed and invoice {{ invoice }} has been issued.{% endblocktranslate %}{% endif %}
+
+{% translate "Total" %}: {{ total_paisa|bdt }}
+{% if balance_paisa %}{% translate "To pay now by bKash" %}: {{ upfront_paisa|bdt }}
+{% if payment_method == "cod" %}{% translate "Cash on delivery" %}{% else %}{% translate "Before dispatch" %}{% endif %}: {{ balance_paisa|bdt }}{% else %}{% translate "To pay by bKash" %}: {{ upfront_paisa|bdt }}{% endif %}
+
+{% translate "Your order page shows how to pay by bKash. Nothing is made or packed until the payment is checked. We never ask for your PIN or a code." %}{% endblock %}{% block action_label %}{% translate "View your order and invoice" %}{% endblock %}

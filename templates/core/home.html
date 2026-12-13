@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+{% load i18n core_tags static %}
+{% block structured_data %}{{ business_schema|json_ld }}{% endblock %}
+
+{% block content %}
+{% comment %}1. Hero: the wedding week. The days of a Bangladeshi wedding, in order, each with
+Mimy's look for it; a panel opens when pointed at or focused. Pinned while the page slides over it.{% endcomment %}
+<div class="curtain-stage" data-curtain>
+<section class="on-noir flex min-h-[calc(100svh-var(--header-h,4.5rem))] items-center px-5 py-10 sm:px-10" aria-labelledby="hero-heading">
+  <div class="mx-auto grid w-full max-w-[90rem] gap-10 lg:grid-cols-[minmax(20rem,26rem)_1fr] lg:items-end lg:gap-14">
+    <div>
+      <h1 id="hero-heading" class="font-display text-5xl leading-[1.02] sm:text-6xl xl:text-7xl">{% translate "Every look for your wedding week" %}</h1>
+      <p class="mt-6 max-w-md text-lg leading-relaxed text-noir-muted">{% translate "From the holud to the bou-bhat, Mimy plans each day's makeup with you, in her Mymensingh studio or at your venue." %}</p>
+      <div class="mt-9 flex flex-wrap gap-3">
+        <a href="{% url 'beauty:availability' %}" class="btn-light">{% translate "Check your date" %}</a>
+        <a href="{% url 'beauty:service_list' %}" class="btn-ghost-light">{% translate "See prices" %}</a>
+      </div>
+    </div>
+    {% if week %}
+    <ol class="week-row grid h-[30rem] grid-cols-2 gap-2 sm:flex sm:h-[min(36rem,calc(100svh-12rem))]" aria-label="{% translate 'Your wedding week' %}">
+      {% for day in week %}
+      <li class="week-panel group relative min-h-0 overflow-hidden" data-morph>
+        <a href="{{ day.service.get_absolute_url }}" class="block h-full text-noir-ink no-underline">
+          <div class="photo-cinematic absolute inset-0">{% responsive_img day.service.image alt="" sizes="(min-width: 640px) 30vw, 50vw" css="h-full w-full object-cover transition-transform duration-1000 ease-soft group-hover:scale-105" width=700 height=900 priority=forloop.first %}</div>
+          <div class="absolute inset-0 bg-gradient-to-t from-noir via-noir/35 to-transparent" aria-hidden="true"></div>
+          <div class="absolute inset-x-0 bottom-0 p-4 sm:p-6">
+            <p class="text-sm text-gold">{% blocktranslate with n=day.n|digits %}Day {{ n }}{% endblocktranslate %}</p>
+            <p class="font-display text-2xl whitespace-nowrap sm:text-3xl">{{ day.event }}</p>
+            <p class="week-note mt-2 hidden max-w-xs text-sm text-noir-muted sm:block">{{ day.note }}</p>
+          </div>
+        </a>
+      </li>
+      {% endfor %}
+    </ol>
+    {% endif %}
+  </div>
+</section>
+</div>
+
+<div class="curtain">
+{# 1b. Trust strip: real facts only (live review rating, places, how booking works). #}
+<section class="border-b border-line bg-surface-2/70" aria-label="{% translate 'Why brides book Mimy' %}">
+  <ul class="container-page grid grid-cols-2 gap-x-6 gap-y-8 py-9 lg:grid-cols-4">
+    {% with s=reviews.summary %}{% if s.count %}
+    <li class="flex gap-4"><span class="font-display text-4xl leading-none text-accent">{{ s.average|digits }}</span>
+      <p class="text-sm"><span class="block text-highlight" aria-hidden="true">{% include "reviews/_stars.html" with rating=s.stars %}</span><span class="text-muted">{% blocktranslate with avg=s.average|digits n=s.count|digits count c=s.count %}{{ avg }} out of 5 from {{ n }} review{% plural %}{{ avg }} out of 5 from {{ n }} reviews{% endblocktranslate %}</span></p></li>
+    {% endif %}{% endwith %}
+    <li class="flex gap-4"><svg class="mt-1 shrink-0 text-accent" aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M12 21s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/></svg>
+      <p class="text-sm"><span class="font-display block text-lg text-ink">{% translate "Studio or your venue" %}</span><span class="text-muted">{% for area in travel_areas %}{{ area|tr:"name" }}{% if not forloop.last %}, {% endif %}{% empty %}{% translate "Mymensingh" %}{% endfor %}</span></p></li>
+    <li class="flex gap-4"><svg class="mt-1 shrink-0 text-accent" aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+      <p class="text-sm"><span class="font-display block text-lg text-ink">{% translate "Confirmed by Mimy herself" %}</span><span class="text-muted">{% translate "Every quote and date is checked personally." %}</span></p></li>
+    <li class="flex gap-4"><svg class="mt-1 shrink-0 text-accent" aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="3" y="6" width="18" height="13" rx="1.5"/><path d="M3 10h18M7 15h3"/></svg>
+      <p class="text-sm"><span class="font-display block text-lg text-ink">{% translate "No deposit needed" %}</span><span class="text-muted">{% translate "Accept your quote and Mimy confirms the booking." %}</span></p></li>
+  </ul>
+</section>
+
+{# 1c. How booking works: right under the trust strip. The steps pin and stack as you scroll. #}
+<section class="container-page section" aria-labelledby="how-heading">
+  <div class="grid gap-14 lg:grid-cols-12">
+    <div class="lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
+      <p class="kicker">{% translate "How booking works" %}</p>
+      <h2 id="how-heading" class="heading-lg editorial mt-4">{% translate "Simple, personal," %} {% translate "confirmed by Mimy" %}.</h2>
+      <a href="{% url 'beauty:enquiry' %}" class="btn-primary mt-8">{% translate "Start your enquiry" %}</a>
+    </div>
+    <ol class="stack-steps space-y-6 pb-[20vh] lg:col-span-8">
+      <li class="p-8 sm:p-10">
+        <span class="font-display text-6xl italic text-accent">{{ 1|digits }}</span>
+        <h3 class="mt-6 text-lg font-medium">{% translate "Send an enquiry" %}</h3>
+        <p class="mt-2 text-sm text-muted">{% translate "Pick a date, the services you need and whether you'd like the studio or your venue." %}</p>
+      </li>
+      <li class="p-8 sm:p-10">
+        <span class="font-display text-6xl italic text-accent">{{ 2|digits }}</span>
+        <h3 class="mt-6 text-lg font-medium">{% translate "Get your quote" %}</h3>
+        <p class="mt-2 text-sm text-muted">{% translate "Mimy reviews timing and travel, then sends a clear quote. Ask questions in your private chat." %}</p>
+      </li>
+      <li class="p-8 sm:p-10">
+        <span class="font-display text-6xl italic text-accent">{{ 3|digits }}</span>
+        <h3 class="mt-6 text-lg font-medium">{% translate "Accept and relax" %}</h3>
+        <p class="mt-2 text-sm text-muted">{% translate "Accept the quote and Mimy confirms your booking. No deposit is needed." %}</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+{# 2. Split: the artist's words beside a full-bleed portrait. #}
+<section class="grid lg:grid-cols-2" aria-labelledby="artist-heading">
+  <div class="flex flex-col justify-center px-6 py-20 sm:px-12 lg:px-20 lg:py-28">
+    <h2 id="artist-heading" class="heading-xl editorial mt-5">{% translate "Hello, I'm" %} Mimy.</h2>
+    <div class="prose-copy mt-7 max-w-xl text-lg text-muted">
+      {% if touchup.about_en %}{% for p in touchup.about_paragraphs|slice:":2" %}<p>{{ p }}</p>{% empty %}<p>{{ touchup|tr:"about"|truncatewords:70 }}</p>{% endfor %}{% else %}
+        <p>{% translate "I believe bridal makeup should feel like you on your most radiant day: skin that breathes, eyes that tell the story, and a look that lasts from the first photo to the last dance." %}</p>
+        <p>{% translate "From the holud to the reception, I plan every look with you, in my studio in Mymensingh or at your venue." %}</p>
+      {% endif %}
+    </div>
+    <dl class="mt-10 grid max-w-lg grid-cols-3 gap-6 border-t border-line pt-8">
+      <div><dt class="kicker text-muted">{% translate "Looks" %}</dt><dd class="font-display mt-2 text-3xl sm:text-4xl">{% translate "Bridal" %}</dd></div>
+      <div><dt class="kicker text-muted">{% translate "Studio" %}</dt><dd class="font-display mt-2 text-3xl sm:text-4xl">{% translate "& venue" %}</dd></div>
+      <div><dt class="kicker text-muted">{% translate "Henna" %}</dt><dd class="font-display mt-2 text-3xl sm:text-4xl">{% translate "& hair" %}</dd></div>
+    </dl>
+    <a href="{% url 'core:about' %}" class="btn-outline mt-10 self-start">{% translate "My story" %}</a>
+  </div>
+  <div class="relative min-h-[30rem] overflow-hidden lg:min-h-[46rem]">
+    <div class="photo-cinematic absolute -inset-y-20 inset-x-0" data-parallax="0.12">
+      {% if touchup.portrait %}
+        {% responsive_img touchup.portrait alt=touchup|tr:"portrait_alt" sizes="(min-width: 1024px) 50vw, 100vw" css="h-full w-full object-cover" width=1000 height=1250 %}
+      {% elif gallery %}
+        {% with item=gallery.0 %}{% responsive_img item.image alt=item|tr:"alt" sizes="(min-width: 1024px) 50vw, 100vw" css="h-full w-full object-cover" width=1000 height=1250 %}{% endwith %}
+      {% else %}
+        <div class="placeholder-img h-full w-full" role="presentation"></div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{# 2b. Detail zoom story: the close-up stays pinned while it zooms to each detail Mimy works on. #}
+{% if closeup %}
+<section class="border-t border-line" aria-labelledby="details-h">
+  <div class="zoom-story" data-zoom-story>
+    <div class="zoom-story-pin grid lg:grid-cols-2">
+      <div class="zoom-story-stage photo-cinematic h-[55svh] lg:h-full">
+        {% responsive_img closeup.image alt=closeup|tr:"alt" sizes="(min-width: 1024px) 50vw, 100vw" width=900 height=1200 %}
+      </div>
+      <div class="flex flex-col justify-center px-6 py-10 sm:px-12 lg:px-16">
+        <h2 id="details-h" class="heading-lg">{% translate "In the details" %}</h2>
+        <ol class="mt-8 space-y-8">
+          {% with p=points.eyes %}<li class="zoom-story-step" data-zoom-step data-x="{{ p.0 }}" data-y="{{ p.1 }}" data-s="{{ p.2 }}">
+            <h3 class="font-display text-2xl sm:text-3xl">{% translate "Eyes that hold the photo" %}</h3>
+            <p class="mt-2 max-w-md text-muted">{% translate "Soft shimmer on the lid, a lifted liner and lashes that read in every picture, from the nikah to the stage." %}</p>
+          </li>{% endwith %}
+          {% with p=points.lips %}<li class="zoom-story-step" data-zoom-step data-x="{{ p.0 }}" data-y="{{ p.1 }}" data-s="{{ p.2 }}">
+            <h3 class="font-display text-2xl sm:text-3xl">{% translate "Lips that last the day" %}</h3>
+            <p class="mt-2 max-w-md text-muted">{% translate "A layered, long-wear colour matched to the outfit, so it survives the food, the photos and the goodbyes." %}</p>
+          </li>{% endwith %}
+          {% with p=points.skin %}<li class="zoom-story-step" data-zoom-step data-x="{{ p.0 }}" data-y="{{ p.1 }}" data-s="{{ p.2 }}">
+            <h3 class="font-display text-2xl sm:text-3xl">{% translate "Skin first, always" %}</h3>
+            <p class="mt-2 max-w-md text-muted">{% translate "Prep and a base that still looks like skin in daylight and under flash." %}</p>
+          </li>{% endwith %}
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# 3. A slow editorial strip of occasions (decorative). #}
+<div class="marquee border-y border-line py-6 font-display text-3xl italic text-muted sm:text-5xl" aria-hidden="true">
+  <div class="drift-row items-center gap-10" data-drift="-1" data-drift-range="120">{% for _ in "123" %}
+    <span>{% translate "Bridal" %}</span><span class="text-accent">✦</span><span>{% translate "Holud" %}</span><span class="text-accent">✦</span><span>{% translate "Reception" %}</span><span class="text-accent">✦</span><span>{% translate "Engagement" %}</span><span class="text-accent">✦</span><span>{% translate "Mehedi" %}</span><span class="text-accent">✦</span><span>{% translate "Party glam" %}</span><span class="text-accent">✦</span>
+  {% endfor %}</div>
+</div>
+
+{# 4. Services: a full-width 3D coverflow. #}
+{% if services %}
+<section class="py-14 sm:py-16" aria-labelledby="services-heading" data-carousel aria-roledescription="carousel">
+  <div class="container-page text-center">
+    <p class="kicker">{% translate "Services" %}</p>
+    <h2 id="services-heading" class="heading-lg editorial mt-3">{% translate "For the bride" %} {% translate "and her people" %}.</h2>
+  </div>
+  <ul class="carousel-track carousel-bleed mt-6" data-track data-3d tabindex="0" aria-label="{% translate 'Services' %}">
+    {% for service in services %}
+      <li role="group" aria-roledescription="slide">{% include "partials/service_card.html" %}</li>
+    {% endfor %}
+  </ul>
+  <div class="container-page flex flex-wrap items-center justify-center gap-6">
+    <div class="carousel-controls" data-controls hidden>
+      <button type="button" class="icon-btn text-ink" data-prev aria-label="{% translate 'Previous services' %}"><span aria-hidden="true">←</span></button>
+      <span class="carousel-count text-muted" data-count aria-hidden="true"></span>
+      <button type="button" class="icon-btn text-ink" data-next aria-label="{% translate 'Next services' %}"><span aria-hidden="true">→</span></button>
+    </div>
+    <a href="{% url 'beauty:service_list' %}" class="btn-outline">{% translate "All services" %}</a>
+  </div>
+</section>
+{% endif %}
+
+{# 5. Portfolio: a pile of portraits on mocha that fans out as you scroll. #}
+{% if gallery %}
+<section class="on-noir mocha-bg" aria-labelledby="portfolio-heading" data-fan>
+  <div class="fan-stage container-page section">
+    <div class="fan-pin grid items-center gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <p class="kicker">{% translate "Portfolio" %}</p>
+        <h2 id="portfolio-heading" class="font-display editorial mt-5 text-5xl leading-[1.02] sm:text-6xl">{% translate "No two brides" %} {% translate "look alike" %}.</h2>
+        <p class="mt-6 max-w-sm text-noir-muted">{% translate "Every look is planned around the bride: her skin, her outfit and the light of her day." %}</p>
+        <a href="{% url 'beauty:portfolio' %}" class="btn-ghost-light mt-9">{% translate "Full portfolio" %}</a>
+      </div>
+      <ul class="fan lg:col-span-8">
+        {% for item in gallery|slice:":5" %}
+          <li data-fan-card>
+            <a href="{% url 'beauty:portfolio' %}" class="photo-cinematic group block overflow-hidden no-underline shadow-2xl ring-1 ring-noir-ink/10">
+              {% responsive_img item.image alt=item|tr:"alt" sizes="(min-width: 1024px) 22vw, 40vw" css="aspect-[3/4] w-full object-cover transition-transform duration-700 ease-soft group-hover:scale-105" width=600 height=800 %}
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# 6. A cinematic full-bleed band with a line of the artist's philosophy. #}
+<section class="relative flex min-h-[55svh] items-center justify-center overflow-hidden bg-noir lg:min-h-[80svh]" aria-label="{% translate 'Every face, its own story.' %}">
+  <div class="photo-cinematic absolute -inset-y-32 inset-x-0" data-parallax="0.25">
+    <img src="{% static 'img/demo/band-veil.jpg' %}" alt="" class="h-full w-full object-cover" width="2000" height="1333" loading="lazy">
+  </div>
+  <div class="absolute inset-0 bg-noir/45" aria-hidden="true"></div>
+  <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,var(--noir)_100%)] opacity-80" aria-hidden="true"></div>
+  <p class="relative z-10 max-w-4xl px-6 text-center font-display text-4xl leading-tight italic text-noir-ink sm:text-7xl">“{% translate "Every face, its own story." %}”</p>
+</section>
+
+{# 6b. Two rows of portraits that slide in opposite directions as the page scrolls. #}
+{% if gallery|length > 5 %}
+<section class="overflow-hidden py-16 sm:py-24" aria-labelledby="strip-h" data-drift-scene>
+  <div class="container-page mb-12 flex flex-wrap items-end justify-between gap-6">
+    <h2 id="strip-h" class="heading-xl editorial">{% translate "Recent" %} {% translate "work" %}.</h2>
+    <a href="{% url 'beauty:portfolio' %}" class="btn-outline">{% translate "Full portfolio" %}</a>
+  </div>
+  <ul class="drift-row" data-drift="-1" data-velocity>
+    {% for item in gallery|slice:"0:8" %}<li><a href="{% url 'beauty:portfolio' %}" class="photo-cinematic group block overflow-hidden" tabindex="-1">{% responsive_img item.image alt=item|tr:"alt" sizes="(min-width: 640px) 20rem, 14rem" css="h-[19rem] w-[14rem] object-cover transition duration-700 ease-soft group-hover:scale-105 sm:h-[26rem] sm:w-[20rem]" width=640 height=830 %}</a></li>{% endfor %}
+  </ul>
+  <ul class="drift-row mt-4 sm:mt-6" data-drift="1" data-velocity aria-hidden="true">
+    {% for item in gallery|slice:"8:16" %}<li><a href="{% url 'beauty:portfolio' %}" class="photo-cinematic group block overflow-hidden" tabindex="-1">{% responsive_img item.image alt="" sizes="(min-width: 640px) 20rem, 14rem" css="h-[19rem] w-[14rem] object-cover transition duration-700 ease-soft group-hover:scale-105 sm:h-[26rem] sm:w-[20rem]" width=640 height=830 %}</a></li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{# 8. Reviews: a full-width 3D coverflow. #}
+{% include "reviews/_public_reviews.html" %}
+
+{# 8b. A full-bleed invitation to book, over a ring-light portrait. #}
+<section class="relative flex min-h-[60svh] items-end overflow-hidden lg:min-h-[85svh]" aria-labelledby="book-band-h">
+  <div class="photo-cinematic absolute -inset-y-32 inset-x-0" data-parallax="0.22">
+    <img src="{% static 'img/demo/band-ringlight.jpg' %}" alt="" class="h-full w-full object-cover object-[50%_35%]" width="1800" height="2700" loading="lazy">
+  </div>
+  <div class="absolute inset-0 bg-gradient-to-t from-noir via-noir/50 to-noir/10" aria-hidden="true"></div>
+  <div class="container-page relative z-10 pb-20 sm:pb-28">
+    <h2 id="book-band-h" class="font-display editorial mt-5 max-w-3xl text-5xl leading-[1.02] text-noir-ink sm:text-7xl">{% translate "Let's make your day look like you." %}</h2>
+    <div class="mt-10 flex flex-wrap gap-3">
+      <a href="{% url 'beauty:enquiry' %}" class="btn-light">{% translate "Start your enquiry" %}</a>
+      <a href="{% url 'beauty:availability' %}" class="btn-ghost-light">{% translate "Check availability" %}</a>
+    </div>
+  </div>
+</section>
+
+{# 9. Ferry: split, its own palette. #}
+<section class="grid lg:grid-cols-2" aria-labelledby="ferry-heading" data-brand="ferry">
+  <div class="glow-bg relative grid min-h-[26rem] grid-cols-3 items-center gap-3 overflow-hidden px-6 py-16 sm:gap-5 sm:px-12 lg:order-2">
+    <div class="blob absolute inset-10 bg-accent/15" aria-hidden="true" data-parallax="0.1"></div>
+    {% for product in ferry_products %}
+      <a href="{{ product.get_absolute_url }}" class="relative z-10 block no-underline transition-transform duration-500 ease-soft hover:-translate-y-2 {% cycle 'mt-16' '' 'mt-24' %}" data-tilt>
+        {% with image=product.primary_image %}
+          {% if image %}{% responsive_img image.image alt=image|tr:"alt" sizes="(min-width: 1024px) 15vw, 30vw" css="arch aspect-[3/4] w-full object-cover shadow-2xl" width=400 height=530 %}{% else %}<div class="placeholder-img arch aspect-[3/4] shadow-2xl"></div>{% endif %}
+        {% endwith %}
+        <span class="mt-3 block text-center text-sm text-ink">{{ product|tr:"name" }}</span>
+      </a>
+    {% endfor %}
+  </div>
+  <div class="flex flex-col justify-center bg-surface px-6 py-20 text-ink sm:px-12 lg:px-20">
+    <p class="kicker">{% translate "Also from Mimy" %}</p>
+    <h2 id="ferry-heading" class="font-display mt-4 text-7xl leading-none sm:text-8xl">Ferry<span class="text-accent">.</span></h2>
+    <p class="mt-3 font-display text-2xl italic text-accent">{% translate "handcrafted for every occasion" %}</p>
+    <p class="mt-6 max-w-md text-muted">{% translate "Sarees, kurtis and women's outfits: ready to wear, preorder or made to your measurements. Delivered across Bangladesh." %}</p>
+    <a href="{% url 'ferry:landing' %}" class="btn-primary mt-9 self-start">{% translate "Visit the boutique" %}</a>
+  </div>
+</section>
+</div>
+{% endblock %}

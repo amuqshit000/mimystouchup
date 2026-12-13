@@ -1,0 +1,7 @@
+{% extends "emails/base.txt" %}{% load i18n core_tags %}{% block content %}{% if amendment %}{% blocktranslate %}Ferry has proposed a change to your order {{ reference }}. Your order stays as agreed unless you accept it.{% endblocktranslate %}{% elif brand == "ferry" and revision > 1 %}{% blocktranslate %}Ferry has sent a revised quote for {{ reference }}. It replaces the earlier version.{% endblocktranslate %}{% elif brand == "ferry" %}{% blocktranslate %}Ferry has sent you a quote for {{ reference }}.{% endblocktranslate %}{% elif revision > 1 %}{% blocktranslate %}Mimy has sent a revised quote for {{ reference }}. It replaces the earlier version.{% endblocktranslate %}{% else %}{% blocktranslate %}Mimy has sent you a quote for {{ reference }}.{% endblocktranslate %}{% endif %}
+
+{% translate "Total" %}: {{ total_paisa|bdt }}{% if starts_at %}
+{% translate "Appointment" %}: {{ starts_at|iso|date:"l, j F Y, H:i"|digits }}{% endif %}
+{% translate "Valid until" %}: {{ valid_until|iso|date:"j F Y, H:i"|digits }}
+
+{% if brand == "ferry" %}{% translate "Please review the details in your account, then accept or ask for changes. Accepting places the order." %}{% else %}{% translate "Please review the details in your account, then accept the quote or ask for changes. Nothing is booked until you accept and Mimy confirms." %}{% endif %}{% endblock %}{% block action_label %}{% translate "Review your quote" %}{% endblock %}

@@ -1,0 +1,281 @@
+{% extends "base.html" %}
+{% load i18n core_tags %}
+{% block title %}Design options · Mimy's Touchup{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+
+{# Local-only design preview (DEBUG). Not translated: it is a working page for choosing styles. #}
+{% block content %}
+<section class="container-page pt-16 pb-6 text-center">
+  <p class="kicker">Design options</p>
+  <h1 class="heading-xl editorial mt-4">Pick a <span class="italic text-accent">style</span>.</h1>
+  <p class="mx-auto mt-5 max-w-2xl text-muted">Eleven card styles (F to K are inspired by Bengali bridal and craft details), then seven ways to treat the photos. Every option is shorter than the current cards, so the services row fits on one screen. Hover over the cards to see their motion.</p>
+</section>
+
+{# ---- Colour schemes ------------------------------------------------------------------------ #}
+<section class="container-wide border-t border-line px-4 py-16 sm:px-8">
+  <div class="container-page flex items-baseline gap-4"><span class="font-display text-5xl italic text-accent">❖</span><div><h2 class="heading-md">Dark blue colour schemes</h2>
+    <p class="text-sm text-muted">Four dark blue schemes as mini versions of the home page. The whole site, buttons, text and the glow, would change to the one you choose.</p></div></div>
+  <div class="mt-10 grid gap-8 lg:grid-cols-2">
+    {% for key, name, note in palettes %}
+    <div>
+      <p class="mb-3"><span class="font-display text-2xl italic text-accent">{{ forloop.counter }}</span> <span class="font-display text-2xl">{{ name }}</span> <span class="block text-sm text-muted">{{ note }}</span></p>
+      <div data-palette="{{ key }}" class="overflow-hidden border border-line bg-surface text-ink shadow-2xl">
+        <div class="flex items-center justify-between border-b border-line px-5 py-3">
+          <span class="font-display text-lg">Mimy's Touchup</span>
+          <span class="hidden gap-4 text-[0.6rem] uppercase tracking-[0.2em] text-muted sm:flex"><span>Services</span><span>Portfolio</span><span>About</span></span>
+          <span class="bg-accent px-3 py-1.5 text-[0.6rem] font-medium uppercase tracking-[0.2em] text-accent-ink">Book Mimy</span>
+        </div>
+        <div class="relative h-56 overflow-hidden">
+          {% with hero=services.1|default:services.0 %}<div class="photo-cinematic absolute inset-0">{% responsive_img hero.image alt="" sizes="40rem" css="h-full w-full object-cover object-[50%_30%]" width=900 height=500 %}</div>{% endwith %}
+          <div class="absolute inset-0 bg-gradient-to-r from-noir via-noir/70 to-transparent"></div>
+          <div class="relative flex h-full flex-col justify-center px-6">
+            <p class="text-[0.6rem] uppercase tracking-[0.28em] text-gold">Bridal makeup · Henna</p>
+            <p class="font-display mt-2 text-4xl leading-none text-noir-ink">The art of<br><span class="italic text-gold">bridal beauty</span></p>
+            <div class="mt-4 flex gap-2"><span class="bg-accent px-3 py-1.5 text-[0.6rem] uppercase tracking-[0.2em] text-accent-ink">Book Mimy →</span><span class="border border-noir-ink/40 px-3 py-1.5 text-[0.6rem] uppercase tracking-[0.2em] text-noir-ink">Availability</span></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3 p-4">
+          {% for svc in services|slice:":2" %}
+          <div class="relative aspect-[3/4] overflow-hidden">
+            <div class="photo-cinematic absolute inset-0">{% responsive_img svc.image alt="" sizes="12rem" css="h-full w-full object-cover" width=300 height=400 %}</div>
+            <div class="absolute inset-0 bg-gradient-to-t from-noir via-noir/30 to-transparent"></div>
+            <div class="absolute inset-x-0 bottom-0 p-3"><p class="text-[0.5rem] uppercase tracking-[0.2em] text-gold">{{ svc.get_category_display }}</p><p class="font-display text-sm leading-tight text-noir-ink">{{ svc|tr:"name" }}</p><p class="mt-1 border-t border-noir-ink/20 pt-1 text-[0.6rem] text-noir-muted">From <span class="text-gold">{{ svc.starting_price_paisa|bdt }}</span></p></div>
+          </div>
+          {% endfor %}
+          <div class="flex flex-col justify-between border border-line bg-surface-2 p-3">
+            <p class="text-xs text-highlight">★★★★★</p>
+            <p class="font-display text-sm leading-snug">“My makeup stayed perfect from the nikah to the last photo.”</p>
+            <p class="text-[0.6rem] uppercase tracking-[0.2em] text-muted">Farhana R.</p>
+            <span class="mt-2 border border-accent/70 px-2 py-1 text-center text-[0.55rem] uppercase tracking-[0.2em] text-accent">All reviews</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+{# ---- A. Framed ---------------------------------------------------------------------- #}
+<section class="container-page border-t border-line py-16">
+  <div class="flex items-baseline gap-4"><span class="font-display text-5xl italic text-accent">A</span><div><h2 class="heading-md">Framed</h2>
+    <p class="text-sm text-muted">A thin brass frame floating around the photo, a large italic number and a clean caption. Classic and gallery-like.</p></div></div>
+  <div class="mt-10 grid gap-10 sm:grid-cols-3">
+    {% for service in services %}
+    <article class="group relative">
+      <div class="relative border border-accent/35 p-3 transition-colors duration-500 group-hover:border-accent">
+        <div class="overflow-hidden">{% responsive_img service.image alt="" sizes="22rem" css="aspect-[4/5] max-h-[24rem] w-full object-cover transition-transform duration-700 ease-soft group-hover:scale-105" width=600 height=750 %}</div>
+        <span class="absolute -top-6 -left-2 bg-surface px-2 font-display text-5xl italic leading-none text-accent">{{ forloop.counter|stringformat:"02d" }}</span>
+      </div>
+      <div class="mt-5 flex items-baseline justify-between gap-4">
+        <h3 class="font-display text-2xl">{{ service|tr:"name" }}</h3>
+        <span class="font-display text-xl text-accent">{{ service.starting_price_paisa|bdt }}</span>
+      </div>
+      <p class="mt-1 text-sm text-muted">{{ service|tr:"summary" }}</p>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+{# ---- B. Cinematic overlay -------------------------------------------------------------- #}
+<section class="container-page border-t border-line py-16">
+  <div class="flex items-baseline gap-4"><span class="font-display text-5xl italic text-accent">B</span><div><h2 class="heading-md">Cinematic overlay</h2>
+    <p class="text-sm text-muted">The photo is the whole card. The name sits on a dark fade, and the description slides up on hover. The most dramatic option.</p></div></div>
+  <div class="mt-10 grid gap-6 sm:grid-cols-3">
+    {% for service in services %}
+    <article class="group relative aspect-[3/4] max-h-[28rem] overflow-hidden">
+      {% responsive_img service.image alt="" sizes="22rem" css="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 ease-soft group-hover:scale-110" width=600 height=800 %}
+      <div class="absolute inset-0 bg-gradient-to-t from-noir via-noir/30 to-transparent" aria-hidden="true"></div>
+      <span class="absolute top-5 right-5 font-display text-4xl italic text-noir-ink/70">{{ forloop.counter|stringformat:"02d" }}</span>
+      <div class="absolute inset-x-0 bottom-0 p-6 text-noir-ink">
+        <p class="kicker">{{ service.get_category_display }}</p>
+        <h3 class="font-display mt-2 text-3xl leading-tight">{{ service|tr:"name" }}</h3>
+        <div class="grid grid-rows-[0fr] transition-all duration-500 ease-soft group-hover:grid-rows-[1fr]"><p class="overflow-hidden text-sm text-noir-muted"><span class="block pt-2">{{ service|tr:"summary" }}</span></p></div>
+        <p class="mt-4 flex items-center justify-between border-t border-noir-ink/20 pt-3 text-sm"><span class="text-noir-muted">From <span class="font-display text-lg text-gold">{{ service.starting_price_paisa|bdt }}</span></span><span class="transition-transform duration-300 group-hover:translate-x-1">→</span></p>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+{# ---- C. Arch ---------------------------------------------------------------------------- #}
+<section class="container-page border-t border-line py-16">
+  <div class="flex items-baseline gap-4"><span class="font-display text-5xl italic text-accent">C</span><div><h2 class="heading-md">Arch</h2>
+    <p class="text-sm text-muted">Photos in a soft arch like a mandap or a jharokha window, outlined in gold, with a centred caption. The most bridal and romantic option.</p></div></div>
+  <div class="mt-10 grid gap-10 sm:grid-cols-3">
+    {% for service in services %}
+    <article class="group relative text-center">
+      <div class="relative mx-auto max-w-[18rem]">
+        <div class="arch absolute -inset-2.5 border border-accent/40 transition-all duration-500 group-hover:-inset-3.5 group-hover:border-accent" aria-hidden="true"></div>
+        <div class="arch overflow-hidden">{% responsive_img service.image alt="" sizes="18rem" css="aspect-[3/4] max-h-[23rem] w-full object-cover transition-transform duration-700 ease-soft group-hover:scale-105" width=540 height=720 %}</div>
+      </div>
+      <p class="kicker mt-8">{{ service.get_category_display }}</p>
+      <h3 class="font-display mt-2 text-2xl">{{ service|tr:"name" }}</h3>
+      <p class="mt-2 text-accent" aria-hidden="true">✦</p>
+      <p class="mt-1 text-sm text-muted">From <span class="font-display text-lg text-ink">{{ service.starting_price_paisa|bdt }}</span></p>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+{# ---- D. Gallery print ------------------------------------------------------------------- #}
+<section class="container-page border-t border-line py-16">
+  <div class="flex items-baseline gap-4"><span class="font-display text-5xl italic text-accent">D</span><div><h2 class="heading-md">Gallery print</h2>
+    <p class="text-sm text-muted">Each photo is a print on a dark mat with its caption underneath, slightly tilted like prints on a table. The cards straighten and lift on hover. Personal and tactile.</p></div></div>
+  <div class="mt-10 grid gap-10 sm:grid-cols-3">
+    {% for service in services %}
+    <article class="group relative bg-raised p-4 pb-6 shadow-2xl ring-1 ring-line transition-transform duration-500 ease-soft {% cycle '-rotate-2' 'rotate-1' '-rotate-1' %} hover:-translate-y-2 hover:rotate-0">
+      {% responsive_img service.image alt="" sizes="22rem" css="aspect-[4/5] max-h-[22rem] w-full object-cover" width=600 height=750 %}
+      <div class="mt-5 flex items-baseline justify-between gap-3">
+        <h3 class="font-display text-xl"><span class="mr-2 italic text-accent">{{ forloop.counter|stringformat:"02d" }}</span>{{ service|tr:"name" }}</h3>
+        <span class="text-sm text-muted">{{ service.starting_price_paisa|bdt }}</span>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+{# ---- E. Landscape split ----------------------------------------------------------------- #}
+<section class="container-page border-t border-line py-16">
+  <div class="flex items-baseline gap-4"><span class="font-display text-5xl italic text-accent">E</span><div><h2 class="heading-md">Landscape split</h2>
+    <p class="text-sm text-muted">A wide card with the photo on the left and details on the right. The shortest option, about half the current height, and like a magazine.</p></div></div>
+  <div class="mt-10 grid gap-6 lg:grid-cols-2">
+    {% for service in services|slice:":2" %}
+    <article class="group grid grid-cols-[42%_1fr] overflow-hidden border border-line bg-surface-2 transition-colors duration-500 hover:border-accent/60">
+      <div class="overflow-hidden">{% responsive_img service.image alt="" sizes="16rem" css="h-full max-h-[18rem] w-full object-cover transition-transform duration-700 ease-soft group-hover:scale-105" width=480 height=600 %}</div>
+      <div class="flex flex-col p-6 sm:p-8">
+        <span class="font-display text-4xl italic text-accent">{{ forloop.counter|stringformat:"02d" }}</span>
+        <h3 class="font-display mt-3 text-2xl">{{ service|tr:"name" }}</h3>
+        <p class="mt-2 flex-1 text-sm text-muted">{{ service|tr:"summary" }}</p>
+        <p class="mt-4 flex items-baseline justify-between border-t border-line pt-3 text-sm text-muted">From <span class="font-display text-xl text-ink">{{ service.starting_price_paisa|bdt }}</span></p>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+{# ---- F. Jharokha ------------------------------------------------------------------------ #}
+<section class="container-page border-t border-line py-16">
+  <div class="flex items-baseline gap-4"><span class="font-display text-5xl italic text-accent">F</span><div><h2 class="heading-md">Jharokha window</h2>
+    <p class="text-sm text-muted">Photos framed in a scalloped Mughal window arch with a thin gold edge, like a bride looking out of a palace window. Recommended for Mimy's services.</p></div></div>
+  <div class="mt-10 grid gap-10 sm:grid-cols-3">
+    {% for service in services %}
+    <article class="group relative text-center">
+      <div class="jharokha mx-auto max-w-[17rem] bg-accent/70 p-[3px] transition-colors duration-500 group-hover:bg-accent">
+        <div class="jharokha overflow-hidden">{% responsive_img service.image alt="" sizes="17rem" css="aspect-[3/4] max-h-[23rem] w-full object-cover transition-transform duration-700 ease-soft group-hover:scale-105" width=540 height=720 %}</div>
+      </div>
+      <p class="mt-6 font-display text-sm italic text-accent">{{ forloop.counter|stringformat:"02d" }} · {{ service.get_category_display }}</p>
+      <h3 class="font-display mt-1 text-2xl">{{ service|tr:"name" }}</h3>
+      <p class="mt-1 text-sm text-muted">From <span class="font-display text-lg text-ink">{{ service.starting_price_paisa|bdt }}</span></p>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+{# ---- G. Alpana corners ------------------------------------------------------------------- #}
+<section class="container-page border-t border-line py-16">
+  <div class="flex items-baseline gap-4"><span class="font-display text-5xl italic text-accent">G</span><div><h2 class="heading-md">Alpana corners</h2>
+    <p class="text-sm text-muted">Gold flourishes in each corner, like alpana and wedding-card borders. The corners bloom on hover. Elegant and festive without being heavy.</p></div></div>
+  <div class="mt-10 grid gap-10 sm:grid-cols-3">
+    {% for service in services %}
+    <article class="group relative">
+      <div class="alpana-corners"><span class="corner" aria-hidden="true"></span><span class="corner" aria-hidden="true"></span><span class="corner" aria-hidden="true"></span><span class="corner" aria-hidden="true"></span>
+        <div class="overflow-hidden">{% responsive_img service.image alt="" sizes="22rem" css="aspect-[4/5] max-h-[23rem] w-full object-cover transition-transform duration-700 ease-soft group-hover:scale-105" width=600 height=750 %}</div>
+      </div>
+      <div class="mt-6 text-center">
+        <h3 class="font-display text-2xl">{{ service|tr:"name" }}</h3>
+        <p class="mt-1 text-sm text-muted">{{ service|tr:"summary" }}</p>
+        <p class="mt-2 font-display text-lg text-accent">{{ service.starting_price_paisa|bdt }}</p>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+{# ---- H. Kantha stitch (Ferry products) -------------------------------------------------------- #}
+<section class="container-page border-t border-line py-16" data-brand="ferry">
+  <div class="flex items-baseline gap-4"><span class="font-display text-5xl italic text-accent">H</span><div><h2 class="heading-md">Kantha stitch <span class="text-base text-muted">(shown in Ferry's colours)</span></h2>
+    <p class="text-sm text-muted">A hand-stitched running border inside each photo, like kantha embroidery. The stitches draw in on hover. Recommended for Ferry's handcrafted pieces.</p></div></div>
+  <div class="mt-10 grid gap-10 sm:grid-cols-3">
+    {% for product in products %}{% with image=product.primary_image %}
+    <article class="group relative">
+      <div class="overflow-hidden bg-surface-2">{% if image %}{% responsive_img image.image alt="" sizes="22rem" css="kantha aspect-[4/5] max-h-[23rem] w-full object-cover transition-transform duration-700 ease-soft group-hover:scale-[1.03]" width=600 height=750 %}{% endif %}</div>
+      <p class="kicker mt-5">{{ product.get_category_display }}</p>
+      <div class="mt-1 flex items-baseline justify-between gap-3"><h3 class="font-display text-2xl">{{ product|tr:"name" }}</h3>
+      <span class="font-display text-lg text-accent">{{ product.base_price_paisa|bdt }}</span></div>
+    </article>
+    {% endwith %}{% endfor %}
+  </div>
+</section>
+
+{# ---- I. Dupatta reveal ---------------------------------------------------------------------- #}
+<section class="container-page border-t border-line py-16">
+  <div class="flex items-baseline gap-4"><span class="font-display text-5xl italic text-accent">I</span><div><h2 class="heading-md">Dupatta reveal</h2>
+    <p class="text-sm text-muted">A sheer, warm veil covers the lower photo and lifts away on hover, like a bride's dupatta. The name rests on the veil. Romantic, with gentle motion.</p></div></div>
+  <div class="mt-10 grid gap-6 sm:grid-cols-3">
+    {% for service in services %}
+    <article class="group relative aspect-[3/4] max-h-[26rem] overflow-hidden">
+      {% responsive_img service.image alt="" sizes="22rem" css="absolute inset-0 h-full w-full object-cover" width=600 height=800 %}
+      <div class="absolute inset-x-0 bottom-0 h-3/5 translate-y-0 bg-gradient-to-t from-accent-strong/85 via-highlight/35 to-transparent backdrop-blur-[2px] transition-transform duration-700 ease-soft group-hover:translate-y-1/3" aria-hidden="true"></div>
+      <div class="absolute inset-x-0 bottom-0 p-6 text-center text-noir-ink">
+        <p class="font-display text-sm italic text-noir-ink/80">{{ forloop.counter|stringformat:"02d" }}</p>
+        <h3 class="font-display mt-1 text-3xl">{{ service|tr:"name" }}</h3>
+        <p class="mt-1 text-sm">From {{ service.starting_price_paisa|bdt }}</p>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+{# ---- J. Wedding card -------------------------------------------------------------------------- #}
+<section class="container-page border-t border-line py-16">
+  <div class="flex items-baseline gap-4"><span class="font-display text-5xl italic text-accent">J</span><div><h2 class="heading-md">Wedding card</h2>
+    <p class="text-sm text-muted">Each card is designed like a biye invitation: a double gold border, an ornament, and a round photo medallion. Compact and very wedding-like.</p></div></div>
+  <div class="mt-10 grid gap-8 sm:grid-cols-3">
+    {% for service in services %}
+    <article class="group relative border border-accent/50 p-1.5 text-center transition-colors duration-500 hover:border-accent">
+      <div class="border border-accent/30 bg-surface-2 px-6 pt-8 pb-7">
+        <p class="text-accent" aria-hidden="true">✦ ❖ ✦</p>
+        <div class="mx-auto mt-5 size-40 overflow-hidden rounded-full ring-2 ring-accent/60 ring-offset-4 ring-offset-surface-2">{% responsive_img service.image alt="" sizes="10rem" css="h-full w-full object-cover transition-transform duration-700 ease-soft group-hover:scale-110" width=320 height=320 %}</div>
+        <h3 class="font-display mt-6 text-2xl">{{ service|tr:"name" }}</h3>
+        <p class="mt-2 text-xs text-muted">{{ service|tr:"summary" }}</p>
+        <p class="mt-4 kicker">From {{ service.starting_price_paisa|bdt }}</p>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+{# ---- K. Magazine cover ------------------------------------------------------------------------ #}
+<section class="container-page border-t border-line py-16">
+  <div class="flex items-baseline gap-4"><span class="font-display text-5xl italic text-accent">K</span><div><h2 class="heading-md">Magazine cover</h2>
+    <p class="text-sm text-muted">Each card looks like a bridal magazine cover: the name set large across the top of the photo, with the price as a cover line. Bold and editorial.</p></div></div>
+  <div class="mt-10 grid gap-6 sm:grid-cols-3">
+    {% for service in services %}
+    <article class="group relative aspect-[3/4] max-h-[26rem] overflow-hidden">
+      {% responsive_img service.image alt="" sizes="22rem" css="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 ease-soft group-hover:scale-105" width=600 height=800 %}
+      <div class="absolute inset-0 bg-gradient-to-b from-noir/70 via-transparent to-noir/60" aria-hidden="true"></div>
+      <h3 class="absolute inset-x-0 top-3 px-4 text-center font-display text-[2.6rem] leading-[0.9] uppercase text-noir-ink">{{ service|tr:"name" }}</h3>
+      <p class="absolute bottom-5 left-5 max-w-[60%] text-xs uppercase tracking-[0.18em] text-noir-ink">{{ service.get_category_display }}<span class="mt-1 block font-display text-lg normal-case tracking-normal text-gold italic">from {{ service.starting_price_paisa|bdt }}</span></p>
+      <span class="absolute right-5 bottom-5 font-display text-4xl italic text-noir-ink/80">{{ forloop.counter|stringformat:"02d" }}</span>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+{# ---- Photo treatments ------------------------------------------------------------------- #}
+{% with service=services.1|default:services.0 %}
+<section class="container-page border-t border-line py-16">
+  <div class="flex items-baseline gap-4"><span class="font-display text-5xl italic text-accent">✦</span><div><h2 class="heading-md">Photo treatment</h2>
+    <p class="text-sm text-muted">The same photo seven ways. This can apply to every photo on the site. Hover over 3 and 4.</p></div></div>
+  <div class="mt-10 grid grid-cols-2 gap-6 lg:grid-cols-4">
+    <figure class="group"><div class="overflow-hidden">{% responsive_img service.image alt="" sizes="18rem" css="aspect-[3/4] max-h-[22rem] w-full object-cover" width=480 height=640 %}</div><figcaption class="mt-3"><span class="font-display text-xl italic text-accent">1</span> Natural <span class="block text-xs text-muted">The photo as it is.</span></figcaption></figure>
+    <figure class="group"><div class="photo-cinematic">{% responsive_img service.image alt="" sizes="18rem" css="aspect-[3/4] max-h-[22rem] w-full object-cover" width=480 height=640 %}</div><figcaption class="mt-3"><span class="font-display text-xl italic text-accent">2</span> Cinematic warm <span class="block text-xs text-muted">Richer colour, warm tone and a soft dark vignette, like a film still.</span></figcaption></figure>
+    <figure class="group"><div class="photo-glow">{% responsive_img service.image alt="" sizes="18rem" css="aspect-[3/4] max-h-[22rem] w-full object-cover" width=480 height=640 %}</div><figcaption class="mt-3"><span class="font-display text-xl italic text-accent">3</span> Golden glow <span class="block text-xs text-muted">A soft gold and blush light leak across the corner, which brightens on hover.</span></figcaption></figure>
+    <figure class="group"><div class="photo-mono overflow-hidden">{% responsive_img service.image alt="" sizes="18rem" css="aspect-[3/4] max-h-[22rem] w-full object-cover" width=480 height=640 %}</div><figcaption class="mt-3"><span class="font-display text-xl italic text-accent">4</span> Black and white, colour on hover <span class="block text-xs text-muted">Editorial and calm; each photo blooms into colour when you point at it.</span></figcaption></figure>
+    <figure class="group"><div class="photo-candle">{% responsive_img service.image alt="" sizes="18rem" css="aspect-[3/4] max-h-[22rem] w-full object-cover" width=480 height=640 %}</div><figcaption class="mt-3"><span class="font-display text-xl italic text-accent">5</span> Candlelight <span class="block text-xs text-muted">Warm amber light from above and a deep base, like an evening reception.</span></figcaption></figure>
+    <figure class="group"><div class="photo-haze">{% responsive_img service.image alt="" sizes="18rem" css="aspect-[3/4] max-h-[22rem] w-full object-cover" width=480 height=640 %}</div><figcaption class="mt-3"><span class="font-display text-xl italic text-accent">6</span> Soft bridal haze <span class="block text-xs text-muted">A gentle blush bloom with softened contrast. Dreamy and flattering to skin.</span></figcaption></figure>
+    <figure class="group"><div class="photo-duotone">{% responsive_img service.image alt="" sizes="18rem" css="aspect-[3/4] max-h-[22rem] w-full object-cover" width=480 height=640 %}</div><figcaption class="mt-3"><span class="font-display text-xl italic text-accent">7</span> Gold and black duotone <span class="block text-xs text-muted">Every photo in brand gold and deep red. Very striking, but you lose the real colours, so it's best only for banners.</span></figcaption></figure>
+  </div>
+</section>
+{% endwith %}
+{% endblock %}

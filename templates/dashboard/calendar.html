@@ -1,0 +1,126 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load i18n core_tags %}
+{% block title %}{% translate "Calendar" %} · {% translate "Dashboard" %}{% endblock %}
+
+{% block dashboard_content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <h1 class="heading-lg">{% translate "Calendar" %}</h1>
+  <nav class="flex items-center gap-2" aria-label="{% translate 'Month' %}">
+    <a href="?month={{ prev_month|date:'Y-m' }}" class="btn-outline" aria-label="{% translate 'Previous month' %}">‹</a>
+    <p class="min-w-40 text-center font-semibold" aria-live="polite">{{ month|date:"F Y"|digits }}</p>
+    <a href="?month={{ next_month|date:'Y-m' }}" class="btn-outline" aria-label="{% translate 'Next month' %}">›</a>
+    <a href="?" class="btn-quiet">{% translate "Today" %}</a>
+  </nav>
+</div>
+<p class="mt-2 flex flex-wrap gap-3 text-xs text-muted">
+  <span class="inline-flex items-center gap-1"><span class="inline-block h-3 w-3 rounded bg-accent"></span>{% translate "Booking" %}</span>
+  <span class="inline-flex items-center gap-1"><span class="inline-block h-3 w-3 rounded bg-ink/30"></span>{% translate "Block" %}</span>
+  <span class="inline-flex items-center gap-1"><span class="inline-block h-3 w-3 rounded border border-dashed border-accent"></span>{% translate "Quoted or awaiting your confirmation" %}</span>
+</p>
+
+{# Month grid (tablet and desktop) #}
+<table class="mt-4 hidden w-full table-fixed border-collapse text-xs md:table">
+  <caption class="sr-only">{{ month|date:"F Y"|digits }}</caption>
+  <thead><tr>{% for d in weekdays %}<th scope="col" class="py-2 font-semibold text-muted">{{ d|date:"D" }}</th>{% endfor %}</tr></thead>
+  <tbody>
+    {% for week in grid %}
+      <tr>
+        {% for day in week %}
+          <td class="h-28 border border-line p-1 align-top {% if not day.in_month %}bg-surface-2/60 text-muted{% endif %}">
+            <p class="flex items-center justify-between"><span class="{% if day.is_today %}rounded-full bg-accent px-1.5 text-accent-ink{% endif %}">{{ day.date|date:"j"|digits }}</span>
+              {% if day.in_month and day.date >= today %}<a href="?month={{ month|date:'Y-m' }}&amp;date={{ day.date|date:'Y-m-d' }}#block-form" class="text-muted no-underline hover:text-accent" aria-label="{% blocktranslate with d=day.date|date:'j F'|digits %}Block time on {{ d }}{% endblocktranslate %}">+</a>{% endif %}</p>
+            <ul class="mt-1 space-y-1">
+              {% for r in day.items %}
+                <li>{% if r.kind == "appointment" and r.appointment %}<a href="{% url 'dashboard:request_detail' r.appointment.enquiry.request.reference %}" class="block truncate rounded bg-accent px-1 py-0.5 text-accent-ink no-underline">{{ r.appointment.starts_at|date:"H:i"|digits }} {{ r.appointment.enquiry.request.customer.get_short_name }}</a>{% else %}<span class="block truncate rounded bg-ink/15 px-1 py-0.5" title="{{ r.private_note }}">{% if r.during.lower|date:"H:i" == "00:00" and r.during.upper|date:"H:i" == "00:00" %}{% translate "All day" %}{% else %}{{ r.during.lower|date:"H:i"|digits }}{% endif %} {{ r.private_note|default:_("Block") }}</span>{% endif %}</li>
+              {% endfor %}
+              {% for req, q in day.pending %}
+                <li><a href="{% url 'dashboard:request_detail' req.reference %}" class="block truncate rounded border border-dashed border-accent px-1 py-0.5 text-accent no-underline">{{ q.starts_at|date:"H:i"|digits }} {{ req.customer.get_short_name }}</a></li>
+              {% endfor %}
+            </ul>
+          </td>
+        {% endfor %}
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{# Agenda (phones) #}
+<section class="mt-4 md:hidden" aria-label="{% translate 'This month' %}">
+  {% if agenda %}
+    <ol class="space-y-3">
+      {% for day in agenda %}
+        <li class="card p-4">
+          <p class="font-semibold">{{ day.date|date:"l, j F"|digits }}</p>
+          <ul class="mt-2 space-y-2 text-sm">
+            {% for r in day.items %}
+              <li>{% include "dashboard/_calendar_item.html" with r=r %}</li>
+            {% endfor %}
+            {% for req, q in day.pending %}
+              <li><a href="{% url 'dashboard:request_detail' req.reference %}">{{ q.starts_at|date:"H:i"|digits }}–{{ q.ends_at|date:"H:i"|digits }} · {{ req.customer.get_full_name }}</a> <span class="badge">{% include "workflow/_status_label.html" with status=req.status kind=req.kind %}</span></li>
+            {% endfor %}
+          </ul>
+        </li>
+      {% endfor %}
+    </ol>
+  {% else %}
+    <p class="card p-4 text-sm text-muted">{% translate "Nothing on the calendar this month." %}</p>
+  {% endif %}
+</section>
+
+<div class="mt-8 grid gap-6 lg:grid-cols-2">
+  <section id="block-form" class="card scroll-mt-24 p-6" aria-labelledby="block-h">
+    <h2 id="block-h" class="heading-md">{% translate "Block time" %}</h2>
+    <p class="mt-1 text-sm text-muted">{% translate "Blocked days show as unavailable on the public calendar; part-day blocks show as some times taken. Nobody sees your note." %}</p>
+    <form method="post" class="form-stack mt-4 space-y-4" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-900" role="alert" tabindex="-1" data-autofocus>
+          {% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}
+          {% if conflicts %}<ul class="mt-2 list-disc pl-5">{% for c in conflicts %}<li>{% include "dashboard/_reservation_label.html" with r=c %}</li>{% endfor %}</ul>{% endif %}
+        </div>
+      {% endif %}
+      <div class="grid gap-4 sm:grid-cols-2">
+        {% include "partials/field.html" with field=form.start_date %}
+        {% include "partials/field.html" with field=form.end_date %}
+      </div>
+      <div class="flex items-center gap-2">{{ form.all_day }}<label for="{{ form.all_day.id_for_label }}" class="font-normal">{{ form.all_day.label }}</label></div>
+      <div class="grid gap-4 sm:grid-cols-2" data-hide-when-checked="all_day">
+        {% include "partials/field.html" with field=form.start_time %}
+        {% include "partials/field.html" with field=form.end_time %}
+      </div>
+      {% include "partials/field.html" with field=form.note %}
+      <button type="submit" class="btn-primary">{% translate "Add block" %}</button>
+    </form>
+  </section>
+
+  <section class="card p-6" aria-labelledby="upcoming-h">
+    <h2 id="upcoming-h" class="heading-md">{% translate "Upcoming bookings" %}</h2>
+    {% if upcoming %}
+      <ul class="mt-4 space-y-3 text-sm">
+        {% for a in upcoming %}
+          <li class="flex flex-wrap justify-between gap-2 border-t border-line pt-3 first:border-0 first:pt-0">
+            <a href="{% url 'dashboard:request_detail' a.enquiry.request.reference %}">{{ a.enquiry.request.customer.get_full_name }} · {{ a.enquiry.request.reference }}</a>
+            <span class="text-muted">{{ a.starts_at|date:"D j M, H:i"|digits }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="mt-3 text-sm text-muted">{% translate "No upcoming bookings." %}</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card mt-6 p-6" aria-labelledby="blocks-h">
+  <h2 id="blocks-h" class="heading-md">{% translate "Blocks this month" %}</h2>
+  <ul class="mt-4 space-y-2 text-sm">
+    {% for r in month_blocks %}
+      <li class="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2 first:border-0 first:pt-0">
+        <span>{% include "dashboard/_reservation_label.html" with r=r %}</span>
+        <form method="post" action="{% url 'dashboard:remove_block' r.pk %}">{% csrf_token %}<button type="submit" class="btn-quiet text-red-800">{% translate "Remove" %}<span class="sr-only"> · {{ r.private_note|default:_("Block") }} · {{ r.during.lower|date:"j M H:i"|digits }}</span></button></form>
+      </li>
+    {% empty %}
+      <li class="text-muted">{% translate "No blocks this month." %}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

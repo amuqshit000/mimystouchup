@@ -1,0 +1,5 @@
+{% extends "emails/base.txt" %}{% load i18n core_tags %}{% block content %}{% blocktranslate %}Your order {{ reference }} is on its way with {{ carrier }}.{% endblocktranslate %}{% if tracking_number %}
+{% translate "Tracking number" %}: {{ tracking_number }}{% endif %}{% if tracking_url %}
+{{ tracking_url }}{% endif %}{% if cod_due_paisa %}
+
+{% blocktranslate with amount=cod_due_paisa|bdt %}Please keep {{ amount }} ready to pay the courier in cash.{% endblocktranslate %}{% endif %}{% endblock %}{% block action_label %}{% translate "View your order" %}{% endblock %}

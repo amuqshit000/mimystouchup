@@ -1,0 +1,1 @@
+{% load i18n core_tags %}{# Star rating. Expects: rating (1-5) #}<span class="whitespace-nowrap text-highlight" aria-hidden="true">{% for n in "12345" %}{% if forloop.counter <= rating %}★{% else %}<span class="text-line">★</span>{% endif %}{% endfor %}</span><span class="sr-only">{% blocktranslate with n=rating|digits %}{{ n }} out of 5 stars{% endblocktranslate %}</span>

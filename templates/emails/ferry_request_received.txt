@@ -1,0 +1,5 @@
+{% extends "emails/base.txt" %}{% load i18n core_tags %}{% block content %}{% blocktranslate %}Thank you! Your cart was saved as request {{ reference }}.{% endblocktranslate %}
+
+{% translate "Total" %}: {{ total_paisa|bdt }}
+
+{% translate "This isn't a confirmed order yet. Ferry will confirm availability and the final price with you, in your private chat or in the app you used." %}{% endblock %}{% block action_label %}{% translate "View your request" %}{% endblock %}

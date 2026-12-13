@@ -1,0 +1,29 @@
+{% load i18n core_tags %}
+{# Published reviews for one brand, as a carousel. Expects: reviews (dict from published_for) #}
+{% if reviews.reviews %}
+<section class="section" aria-labelledby="reviews-heading" data-carousel aria-roledescription="carousel">
+  <div class="container-page text-center">
+    <p class="kicker">{% translate "Reviews" %}</p>
+    <h2 id="reviews-heading" class="heading-xl editorial mt-4">{% translate "Kind" %} {% translate "words" %}.</h2>
+    {% with s=reviews.summary %}<p class="mt-4 text-muted">{% include "reviews/_stars.html" with rating=s.stars %} <span class="ml-1">{% blocktranslate with avg=s.average|digits n=s.count|digits count c=s.count %}{{ avg }} out of 5 from {{ n }} review{% plural %}{{ avg }} out of 5 from {{ n }} reviews{% endblocktranslate %}</span></p>{% endwith %}
+  </div>
+  <ul class="carousel-track carousel-bleed is-wide mt-4" data-track data-3d tabindex="0" aria-label="{% translate 'Reviews' %}">
+    {% for r in reviews.reviews %}
+      <li role="group" aria-roledescription="slide">
+        <figure class="relative flex h-full flex-col border border-line bg-surface-2 p-8 text-center sm:p-12">
+          <span class="font-display -mb-6 block text-8xl leading-none text-accent/40" aria-hidden="true">“</span>
+          {% include "reviews/_stars.html" with rating=r.rating %}
+          <blockquote class="font-display mt-5 flex-1 text-xl leading-relaxed whitespace-pre-line sm:text-2xl" lang="{{ r.language }}">{{ r.body }}</blockquote>
+          <figcaption class="mt-6 text-sm"><span class="kicker text-ink">{{ r.display_name|default:_("Customer") }}</span> <span class="text-muted">· <time datetime="{{ r.published_at|date:'c' }}">{{ r.published_at|date:"F Y"|digits }}</time></span></figcaption>
+          {% if r.reply %}<p class="mt-4 border-l border-accent pl-4 text-sm text-muted">{{ r.reply }}</p>{% endif %}
+        </figure>
+      </li>
+    {% endfor %}
+  </ul>
+  <div class="carousel-controls justify-center" data-controls hidden>
+    <button type="button" class="icon-btn text-ink" data-prev aria-label="{% translate 'Previous review' %}"><span aria-hidden="true">←</span></button>
+    <span class="carousel-count text-muted" data-count aria-hidden="true"></span>
+    <button type="button" class="icon-btn text-ink" data-next aria-label="{% translate 'Next review' %}"><span aria-hidden="true">→</span></button>
+  </div>
+</section>
+{% endif %}

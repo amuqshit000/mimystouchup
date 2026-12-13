@@ -1,0 +1,41 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load i18n core_tags %}
+{% block title %}{% translate "Discount codes" %} · {% translate "Dashboard" %}{% endblock %}
+
+{% block dashboard_content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <h1 class="heading-lg">{% translate "Discount codes" %}</h1>
+  <a href="{% url 'dashboard:promotion_new' %}" class="btn-primary">{% translate "New code" %}</a>
+</div>
+<p class="mt-2 text-sm text-muted">{% translate "Codes customers type at Ferry checkout. They come off the item price, never delivery. For beauty bookings and custom quotes, put the discount in the quote instead." %}</p>
+
+{% if codes %}
+  <div class="mt-6 overflow-x-auto">
+    <table class="w-full min-w-[44rem] text-left text-sm">
+      <caption class="sr-only">{% translate "Discount codes" %}</caption>
+      <thead class="text-muted"><tr>
+        <th scope="col" class="py-2 font-normal">{% translate "Code" %}</th>
+        <th scope="col" class="py-2 font-normal">{% translate "Discount" %}</th>
+        <th scope="col" class="py-2 font-normal">{% translate "Who can use it" %}</th>
+        <th scope="col" class="py-2 font-normal">{% translate "Valid" %}</th>
+        <th scope="col" class="py-2 font-normal">{% translate "Used" %}</th>
+        <th scope="col" class="py-2 text-right font-normal">{% translate "Customers saved" %}</th>
+      </tr></thead>
+      <tbody>
+        {% for c in codes %}
+          <tr class="border-t border-line align-top {% if not c.is_active %}text-muted{% endif %}">
+            <td class="py-2"><a href="{% url 'dashboard:promotion_edit' c.pk %}" class="font-mono font-semibold">{{ c.code }}</a>{% if not c.is_active %} <span class="badge">{% translate "Off" %}</span>{% endif %}{% if c.description %}<span class="block text-xs text-muted">{{ c.description }}</span>{% endif %}</td>
+            <td class="py-2">{% if c.kind == "percent" %}{{ c.percent|digits }}%{% if c.max_discount_paisa %} <span class="text-xs text-muted">({% blocktranslate with cap=c.max_discount_paisa|bdt %}up to {{ cap }}{% endblocktranslate %})</span>{% endif %}{% else %}{{ c.amount_paisa|bdt }}{% endif %}{% if c.min_items_paisa %}<span class="block text-xs text-muted">{% blocktranslate with min=c.min_items_paisa|bdt %}items from {{ min }}{% endblocktranslate %}</span>{% endif %}</td>
+            <td class="py-2">{{ c.get_eligibility_display }}</td>
+            <td class="py-2">{% if c.starts_on or c.ends_on %}{% if c.starts_on %}{{ c.starts_on|date:"j M"|digits }}{% else %}…{% endif %} – {% if c.ends_on %}{{ c.ends_on|date:"j M Y"|digits }}{% else %}…{% endif %}{% else %}{% translate "Any time" %}{% endif %}</td>
+            <td class="py-2">{{ c.used|digits }}{% if c.max_redemptions %} / {{ c.max_redemptions|digits }}{% endif %}</td>
+            <td class="py-2 text-right whitespace-nowrap">{{ c.saved|default:0|bdt }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <p class="card mt-6 p-6 text-sm text-muted">{% translate "No discount codes yet." %}</p>
+{% endif %}
+{% endblock %}

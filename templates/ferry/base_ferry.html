@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% load i18n core_tags %}
+{% block brand %}ferry{% endblock %}
+{% block theme_color %}#2b1c20{% endblock %}
+{% block title %}{% translate "Ferry boutique" %}{% endblock %}
+{% block meta_description %}{% translate "Sarees, kurtis and women's outfits from Ferry, delivered across Bangladesh." %}{% endblock %}
+{% block header %}{% include "ferry/_header.html" %}{% endblock %}
+{% block content %}{% block ferry_content %}{% endblock %}{% endblock %}
+{% block footer %}{% include "ferry/_footer.html" %}{% endblock %}

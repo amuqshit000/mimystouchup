@@ -1,0 +1,5 @@
+{% extends "emails/base.txt" %}{% load i18n core_tags %}{% block content %}{% blocktranslate with day=starts_at|iso|date:"l, j F Y"|digits %}Your booking {{ reference }} on {{ day }} has been cancelled.{% endblocktranslate %}{% if reason %}
+
+{{ reason }}{% endif %}
+
+{% translate "If you have questions, reply in your private chat." %}{% endblock %}

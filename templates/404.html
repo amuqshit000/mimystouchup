@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block title %}{% translate "Page not found" %}{% endblock %}
+{% block content %}
+<section class="container-page py-24 text-center">
+  <p class="eyebrow">404</p>
+  <h1 class="heading-xl mt-4">{% translate "We couldn't find that page." %}</h1>
+  <a href="{% url 'core:home' %}" class="btn-primary mt-8">{% translate "Back to home" %}</a>
+</section>
+{% endblock %}

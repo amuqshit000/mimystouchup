@@ -1,0 +1,3 @@
+{% extends "emails/base.txt" %}{% load i18n %}{% block content %}{% blocktranslate %}You have a new message from {{ sender_name }} about {{ reference }}.{% endblocktranslate %}
+
+{% translate "For your privacy the message isn't included in this email. Open your chat to read and reply." %}{% endblock %}{% block action_label %}{% translate "Open chat" %}{% endblock %}

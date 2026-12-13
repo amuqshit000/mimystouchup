@@ -1,0 +1,20 @@
+{% load static %}<!DOCTYPE html>
+{# Rendered without a request context when something has gone wrong, so it uses no database, #}
+{# context processors or request-based tags. #}
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Something went wrong · Mimy's Touchup</title>
+    <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  </head>
+  <body class="flex min-h-screen items-center justify-center bg-surface p-6 text-ink">
+    <main class="card max-w-lg p-8 text-center">
+      <h1 class="heading-lg">Something went wrong</h1>
+      <p class="mt-4 text-muted">Sorry, the page couldn't load. Please try again in a few minutes. Your details and messages are safe.</p>
+      {% if request_id %}<p class="mt-4 text-xs text-muted">If you tell us about this, please mention reference <span class="font-mono">{{ request_id }}</span>.</p>{% endif %}
+      <p class="mt-8"><a href="/" class="btn-primary">Back to home</a></p>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,16 @@
+.git
+.venv
+.local
+.claude
+.env
+.env.*
+!.env.production.example
+var
+staticfiles
+backups
+**/__pycache__
+.pytest_cache
+.ruff_cache
+.coverage
+htmlcov
+*.pdf

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load static i18n core_tags %}
+{% block title %}{% translate "Services" %} · {% translate "Mimy's Touchup" %}{% endblock %}
+{% block meta_description %}{% translate "Bridal, reception and holud makeup, henna and hairstyling, with starting prices. Studio appointments or travel to your venue in Mymensingh, Nakla and Sherpur." %}{% endblock %}
+
+{% block content %}
+{% with first=groups.0.2.0 %}
+{% include "partials/page_hero.html" with kicker=_("Services") title=_("Makeup, henna") title_em=_("and hairstyling") lead=_("Prices below are starting points. Your quote depends on the number of people, timing and travel, and Mimy confirms it with you before anything is booked.") image=first.image image_alt=first.image_alt_en word=_("Services") %}
+{% endwith %}
+
+<div class="container-page">
+  {% for value, label, services in groups %}
+    <section class="section {% if not forloop.first %}border-t border-line{% endif %}" aria-labelledby="cat-{{ value }}">
+      <div class="section-head">
+        <h2 id="cat-{{ value }}" class="heading-lg"><span class="font-display mr-3 text-2xl italic text-accent align-top">{{ forloop.counter|stringformat:"02d"|digits }}</span>{{ label }}</h2>
+        <a href="{% url 'beauty:enquiry' %}" class="btn-quiet">{% translate "Ask about these" %}</a>
+      </div>
+      <div class="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+        {% for service in services %}{% include "partials/service_card.html" with tilt=True %}{% endfor %}
+      </div>
+    </section>
+  {% empty %}
+    <p class="card mt-12 p-8 text-muted">{% translate "Services will be listed here soon." %}</p>
+  {% endfor %}
+</div>
+
+{# Closing band over marigolds (a holud favourite). #}
+<section class="relative flex min-h-[60svh] items-center overflow-hidden" aria-labelledby="plan-band-h">
+  <div class="photo-cinematic absolute -inset-y-24 inset-x-0" data-parallax="0.2" aria-hidden="true">
+    <img src="{% static 'img/demo/texture-marigold.jpg' %}" alt="" class="h-full w-full object-cover" width="1400" height="1867" loading="lazy">
+  </div>
+  <div class="absolute inset-0 bg-gradient-to-r from-noir via-noir/70 to-transparent" aria-hidden="true"></div>
+  <div class="container-page relative z-10 py-20">
+    <h2 id="plan-band-h" class="font-display editorial max-w-2xl text-5xl leading-[1.05] text-noir-ink sm:text-7xl">{% translate "Let's plan" %} {% translate "your look" %}.</h2>
+    <a href="{% url 'beauty:enquiry' %}" class="btn-light mt-10">{% translate "Start your enquiry" %}</a>
+  </div>
+</section>
+{% endblock %}

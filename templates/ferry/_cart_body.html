@@ -1,0 +1,118 @@
+{% load i18n core_tags %}
+<div id="cart-body" class="mt-8">
+{% if not priced.lines %}
+  <div class="card max-w-2xl p-8">
+    <p class="font-semibold">{% translate "Your cart is empty." %}</p>
+    <p class="mt-2 text-sm text-muted">{% translate "Add sarees, kurtis and outfits as a guest; your cart is kept when you sign in." %}</p>
+    <a href="{% url 'ferry:landing' %}" class="btn-primary mt-6">{% translate "Continue shopping" %}</a>
+  </div>
+{% else %}
+  <div class="grid gap-8 lg:grid-cols-3">
+    <section class="lg:col-span-2" aria-labelledby="items-h">
+      <h2 id="items-h" class="sr-only">{% translate "Items" %}</h2>
+      <ul class="space-y-4">
+        {% for p in priced.lines %}
+          <li class="card flex gap-4 p-4 {% if p.problem %}border-red-300{% endif %}">
+            <div class="w-20 shrink-0 sm:w-24">
+              {% with image=p.product.primary_image %}{% if image %}{% responsive_img image.image alt="" sizes="96px" css="aspect-[3/4] w-full rounded-sm object-cover" width=96 height=128 %}{% else %}<span class="placeholder-img block aspect-[3/4] rounded-sm"></span>{% endif %}{% endwith %}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 class="font-semibold"><a href="{{ p.product.get_absolute_url }}">{{ p.product|tr:"name" }}</a></h3>
+                <p class="whitespace-nowrap font-semibold">{% if p.product.price_is_starting %}{% translate "from" %} {% endif %}{{ p.total_paisa|bdt }}</p>
+              </div>
+              {% with label=p|options_label_for:lang %}{% if label %}<p class="mt-1 text-sm text-muted">{{ label }}</p>{% endif %}{% endwith %}
+              <p class="mt-1 text-xs text-muted">{{ p.product.get_availability_display }}{% if p.product|tr:"lead_time" %} · {{ p.product|tr:"lead_time" }}{% endif %} · {% blocktranslate with price=p.unit_price_paisa|bdt %}{{ price }} each{% endblocktranslate %}</p>
+              {% if p.problem %}<p class="mt-2 text-sm text-red-800" role="alert">{{ p.problem }}</p>{% endif %}
+              <div class="mt-3 flex flex-wrap items-center gap-2">
+                {% if not p.problem %}
+                  <form method="post" action="{% url 'ferry:cart_update' %}" hx-post="{% url 'ferry:cart_update' %}" hx-trigger="change" hx-target="#cart-body" hx-swap="outerHTML focus-scroll:false" class="flex items-center gap-2">
+                    {% csrf_token %}<input type="hidden" name="line" value="{{ p.line.pk }}">
+                    <label for="qty-{{ p.line.pk }}" class="mb-0 text-sm">{% translate "Quantity" %}</label>
+                    <select id="qty-{{ p.line.pk }}" name="quantity" class="min-h-11 border border-line bg-raised px-3 text-sm">
+                      {% for n in "123456789"|make_list %}<option value="{{ n }}" {% if n|add:0 == p.line.quantity %}selected{% endif %}>{{ n|digits }}</option>{% endfor %}
+                      <option value="10" {% if p.line.quantity == 10 %}selected{% endif %}>{{ 10|digits }}</option>
+                    </select>
+                    <noscript><button type="submit" class="btn-quiet text-sm">{% translate "Update" %}</button></noscript>
+                  </form>
+                {% endif %}
+                <form method="post" action="{% url 'ferry:cart_update' %}" hx-post="{% url 'ferry:cart_update' %}" hx-target="#cart-body" hx-swap="outerHTML focus-scroll:false">
+                  {% csrf_token %}<input type="hidden" name="line" value="{{ p.line.pk }}"><input type="hidden" name="quantity" value="0">
+                  <button type="submit" class="btn-quiet text-sm">{% translate "Remove" %}<span class="sr-only"> {{ p.product|tr:"name" }}</span></button>
+                </form>
+              </div>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+      <p class="mt-4"><a href="{% url 'ferry:landing' %}">{% translate "Continue shopping" %}</a></p>
+    </section>
+
+    <aside class="space-y-6" aria-labelledby="summary-h">
+      <section class="card p-6">
+        <h2 id="summary-h" class="heading-md">{% translate "Summary" %}</h2>
+        <form method="post" action="{% url 'ferry:cart_update' %}" hx-post="{% url 'ferry:cart_update' %}" hx-trigger="change" hx-target="#cart-body" hx-swap="outerHTML focus-scroll:false" class="mt-4">
+          {% csrf_token %}
+          <fieldset>
+            <legend class="text-sm font-semibold">{% translate "Delivery area" %}</legend>
+            {% if zones %}
+              <ul class="mt-2 space-y-1">
+                {% for zone in zones %}
+                  <li><label class="mb-0 flex cursor-pointer items-center justify-between gap-3 rounded-sm px-2 py-1.5 text-sm font-normal hover:bg-surface-2">
+                    <span class="flex items-center gap-2"><input type="radio" id="zone-{{ zone.pk }}" name="zone" value="{{ zone.pk }}" {% if priced.zone.pk == zone.pk %}checked{% endif %}> {{ zone|tr:"name" }}{% if zone|tr:"note" %} <span class="text-xs text-muted">· {{ zone|tr:"note" }}</span>{% endif %}</span>
+                    <span>{{ zone.fee_paisa|bdt }}</span></label></li>
+                {% endfor %}
+              </ul>
+              <noscript><button type="submit" class="btn-quiet mt-2 text-sm">{% translate "Save area" %}</button></noscript>
+            {% else %}
+              <p class="mt-2 text-sm text-muted">{% translate "Delivery areas will be added soon." %}</p>
+            {% endif %}
+          </fieldset>
+        </form>
+        <dl class="mt-5 space-y-2 border-t border-line pt-4 text-sm">
+          <div class="flex justify-between"><dt>{% translate "Items" %} ({{ priced.count|digits }})</dt><dd>{{ priced.subtotal_paisa|bdt }}</dd></div>
+          <div class="flex justify-between"><dt>{% translate "Delivery" %}</dt><dd>{% if priced.zone %}{{ priced.delivery_fee_paisa|bdt }}{% else %}<span class="text-muted">{% translate "Choose an area" %}</span>{% endif %}</dd></div>
+          <div class="flex justify-between border-t border-line pt-2 text-base font-semibold"><dt>{% if priced.has_estimates %}{% translate "Estimated total" %}{% else %}{% translate "Total" %}{% endif %}</dt><dd>{{ priced.total_paisa|bdt }}</dd></div>
+        </dl>
+        {% if priced.has_estimates %}<p class="mt-3 text-xs text-muted">{% translate "Some items have a starting price. Mimy confirms the final price before you pay anything." %}</p>{% endif %}
+        {% if priced.needs_measurements %}<p class="mt-2 text-xs text-muted">{% translate "Made-to-measure items: we'll ask for your measurements privately on the website, never in a shared message." %}</p>{% endif %}
+      </section>
+
+      {% if checkout_on %}
+        <section class="card p-6" aria-labelledby="checkout-h">
+          <h2 id="checkout-h" class="heading-md">{% if needs_quote %}{% translate "Ask for a quote" %}{% else %}{% translate "Order on the website" %}{% endif %}</h2>
+          {% if priced.has_problems %}
+            <p class="mt-2 text-sm text-red-800">{% translate "Please remove the items that are no longer available first." %}</p>
+          {% elif not priced.zone %}
+            <p class="mt-2 text-sm text-muted">{% translate "Choose your delivery area first." %}</p>
+          {% elif needs_quote %}
+            <p class="mt-2 text-sm text-muted">{% translate "Some items are made to measure or have a starting price. Send your measurements and any reference photos privately, and Ferry will reply with the final price, delivery and timing." %}</p>
+            <a href="{% url 'ferry:quote_request' %}" class="btn-primary mt-4 w-full">{% translate "Ask for a quote" %}</a>
+          {% else %}
+            <p class="mt-2 text-sm text-muted">{% blocktranslate with pct=ferry_business.cod_advance_percent|digits %}Pay in full by bKash, or cash on delivery with a {{ pct }}% advance plus delivery. You'll see the exact amounts before you place the order.{% endblocktranslate %}</p>
+            <a href="{% url 'ferry:checkout' %}" class="btn-primary mt-4 w-full">{% translate "Check out" %}</a>
+            <p class="mt-3 text-center text-sm"><a href="{% url 'ferry:quote_request' %}">{% translate "Or ask for a quote (e.g. for several pieces)" %}</a></p>
+          {% endif %}
+          {% if not user.is_authenticated %}<p class="mt-3 text-xs text-muted">{% translate "You'll be asked to sign in first. Your cart stays here." %}</p>{% endif %}
+        </section>
+      {% endif %}
+
+      <section class="card p-6" aria-labelledby="send-h">
+        <h2 id="send-h" class="heading-md">{% if checkout_on %}{% translate "Or send it in a message" %}{% else %}{% translate "Send your order to Ferry" %}{% endif %}</h2>
+        {% if priced.has_problems %}
+          <p class="mt-2 text-sm text-red-800">{% translate "Please remove the items that are no longer available first." %}</p>
+        {% elif not priced.zone %}
+          <p class="mt-2 text-sm text-muted">{% translate "Choose your delivery area first." %}</p>
+        {% else %}
+          <p class="mt-2 text-sm text-muted">{% translate "We save your cart with a reference number and open a message you can send us. Only the items, options, prices and delivery area are included: never your address, phone number or measurements." %}</p>
+          {% if not user.is_authenticated and not checkout_on %}<p class="mt-2 text-sm">{% translate "You'll be asked to sign in first. Your cart stays here." %}</p>{% endif %}
+          <div class="mt-4 grid gap-2">
+            <form method="post" action="{% url 'ferry:cart_share' %}">{% csrf_token %}<input type="hidden" name="channel" value="whatsapp"><button type="submit" class="{% if checkout_on %}btn-outline{% else %}btn-primary{% endif %} w-full">{% translate "Send on WhatsApp" %}</button></form>
+            <form method="post" action="{% url 'ferry:cart_share' %}">{% csrf_token %}<input type="hidden" name="channel" value="messenger"><button type="submit" class="btn-outline w-full">{% translate "Send on Messenger" %}</button></form>
+          </div>
+        {% endif %}
+      </section>
+    </aside>
+  </div>
+{% endif %}
+</div>

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load i18n core_tags static %}
+{% block title %}{% translate "About" %} · {% translate "Mimy's Touchup" %}{% endblock %}
+{% block meta_description %}{% translate "Meet Mimy, a bridal makeup artist in Mymensingh who also runs the Ferry boutique." %}{% endblock %}
+
+{% block content %}
+{% include "partials/page_hero.html" with kicker=_("About") title=_("Hello, I'm") title_em="Mimy" lead=_("Bridal makeup artist in Mymensingh, and the hands behind the Ferry boutique.") image=touchup.portrait image_alt=touchup.portrait_alt_en placeholder=_("Portrait of Mimy (photo coming soon)") word="Mimy" %}
+
+<section class="container-page section" aria-label="{% translate 'My story' %}">
+  <div class="grid gap-14 lg:grid-cols-12">
+    <div class="prose-copy text-lg leading-relaxed text-muted lg:col-span-7 [&>p:first-child]:font-display [&>p:first-child]:text-2xl [&>p:first-child]:text-ink sm:[&>p:first-child]:text-[1.75rem]">
+      {% with paragraphs=touchup.about_paragraphs %}
+        {% if paragraphs %}
+          {% for paragraph in paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+        {% else %}
+          <p>{% translate "I'm a bridal makeup artist based in Mymensingh. I believe a bride should look like the most radiant version of herself: polished, comfortable and camera-ready from the first photo to the last dance." %}</p>
+          <p>{% translate "Every look starts with a conversation about your outfit, your skin and the feel of your day. I work in my studio or travel to your venue, and I keep each booking personal by working with one bride at a time." %}</p>
+          <p>{% translate "Ferry, my boutique, grew out of the same love for celebrations: sarees, kurtis and outfits chosen and made with care." %}</p>
+        {% endif %}
+      {% endwith %}
+      <div class="mt-10 flex flex-wrap gap-3 font-sans">
+        <a href="{% url 'beauty:service_list' %}" class="btn-primary">{% translate "Explore services" %}</a>
+        <a href="{% url 'core:contact' %}" class="btn-outline">{% translate "Get in touch" %}</a>
+      </div>
+    </div>
+    <aside class="lg:col-span-4 lg:col-start-9">
+      <dl class="card-soft grid gap-6 p-8 text-sm">
+        <div><dt class="kicker">{% translate "Services" %}</dt><dd class="mt-2 text-base">{% translate "Makeup, henna and hairstyling" %}</dd></div>
+        <div><dt class="kicker">{% translate "Where" %}</dt><dd class="mt-2 text-base">{% translate "Studio, or your venue in" %} {% for area in travel_areas %}{{ area|tr:"name" }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd></div>
+        <div><dt class="kicker">{% translate "Languages" %}</dt><dd class="mt-2 text-base">{% translate "Bangla and English" %}</dd></div>
+      </dl>
+    </aside>
+  </div>
+</section>
+
+<section class="on-noir" aria-labelledby="craft-h">
+  <div class="container-page section grid items-center gap-14 lg:grid-cols-2">
+    <div>
+      <p class="kicker">{% translate "The craft" %}</p>
+      <h2 id="craft-h" class="heading-lg mt-5">{% translate "Skin first," %} {% translate "then colour" %}</h2>
+      <ul class="mt-10 space-y-8">
+        <li class="flex gap-6"><span class="font-display text-4xl italic text-gold">{{ 1|stringformat:"02d"|digits }}</span><div><h3 class="text-lg font-medium">{% translate "Consultation" %}</h3>
+          <p class="mt-1 text-sm text-noir-muted">{% translate "Your outfit, jewellery, skin and the light at your venue shape the plan." %}</p></div></li>
+        <li class="flex gap-6"><span class="font-display text-4xl italic text-gold">{{ 2|stringformat:"02d"|digits }}</span><div><h3 class="text-lg font-medium">{% translate "Preparation" %}</h3>
+          <p class="mt-1 text-sm text-noir-muted">{% translate "Gentle skin prep and a long-wear base that still looks like skin." %}</p></div></li>
+        <li class="flex gap-6"><span class="font-display text-4xl italic text-gold">{{ 3|stringformat:"02d"|digits }}</span><div><h3 class="text-lg font-medium">{% translate "The look" %}</h3>
+          <p class="mt-1 text-sm text-noir-muted">{% translate "Eyes, lips and finishing, checked in daylight and flash so every photo works." %}</p></div></li>
+      </ul>
+    </div>
+    <div class="grid grid-cols-2 gap-4">
+      <img src="{% static 'img/demo/studio-eyes.jpg' %}" alt="{% translate 'Close-up of eye makeup being applied with a brush (demo photo)' %}" class="arch aspect-[3/4] w-full object-cover" width="600" height="800" loading="lazy">
+      <img src="{% static 'img/demo/studio-brushes.jpg' %}" alt="{% translate 'A makeup brush scattering powder on a dark background (demo photo)' %}" class="mt-16 aspect-[3/4] w-full rounded-sm object-cover" width="600" height="800" loading="lazy" data-parallax="-0.1">
+    </div>
+  </div>
+</section>
+{% endblock %}

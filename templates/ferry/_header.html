@@ -1,0 +1,18 @@
+{% load i18n core_tags %}
+<header class="sticky top-0 z-40 border-b border-line/70 bg-surface/85 backdrop-blur-md">
+  <div class="container-page flex items-center justify-between gap-4 py-3.5">
+    <a href="{% url 'ferry:landing' %}" class="flex shrink-0 flex-col leading-none no-underline whitespace-nowrap text-ink">
+      <span class="font-display text-[1.9rem] leading-none italic">Ferry</span>
+      <span class="mt-1 text-xs text-muted">{% translate "Handcrafted by Mimy" %}</span>
+    </a>
+    <nav aria-label="{% translate 'Ferry' %}" class="hidden xl:block">
+      <ul class="flex items-center gap-1">{% include "ferry/_nav_links.html" %}</ul>
+    </nav>
+    <div class="flex items-center gap-2">
+      <a href="{% url 'core:home' %}" class="btn-quiet hidden lg:inline-flex">{% translate "Mimy's Touchup" %}</a>
+      {% include "partials/_account_link.html" %}
+      <a href="{% url 'ferry:cart' %}" class="btn-primary hidden px-5 py-2.5 sm:inline-flex" data-cart-target {% nav_current "ferry:cart" %}>{% translate "Cart" %}{% if cart_count %}<span class="ml-1 rounded-full bg-surface px-2 text-[0.7rem] text-ink">{{ cart_count|digits }}<span class="sr-only"> {% translate "items" %}</span></span>{% endif %}</a>
+      {% include "partials/_menu.html" with nav="ferry/_nav_links.html" ferry=True %}
+    </div>
+  </div>
+</header>

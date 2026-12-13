@@ -1,0 +1,93 @@
+{% load i18n core_tags %}
+{# Staff: what is owed, payments to check, delivery steps, cash and refunds. Expects ferry_context. #}
+<div id="payments" class="mt-6 scroll-mt-24 border-t border-line pt-5">
+  <h3 class="text-lg font-semibold">{% translate "Payments" %}</h3>
+  {% if obligations %}
+    <ul class="mt-3 space-y-1 text-sm">
+      {% for ob in obligations %}
+        <li class="flex flex-wrap justify-between gap-2"><span>{{ ob.get_kind_display }} ({% if ob.method == "cash" %}{% translate "cash" %}{% else %}bKash{% endif %})</span><span>{{ ob.amount_paisa|bdt }} · <span class="badge">{{ ob.get_status_display }}</span></span></li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  {% if payments %}
+    <ul class="mt-4 space-y-3 text-sm">
+      {% for p in payments %}
+        <li class="rounded-xl border border-line p-3">
+          <p class="flex flex-wrap items-baseline justify-between gap-2">
+            <span class="font-semibold">{% if p.method == "cash" %}{% translate "Cash on delivery" %}{% if p.courier %} · {{ p.courier }}{% endif %}{% else %}bKash <span class="font-mono">{{ p.reference }}</span>{% endif %} · {{ p.amount_paisa|bdt }}</span>
+            <span class="badge {% if p.status == 'pending' %}bg-highlight/15 text-highlight{% elif p.status == 'rejected' %}border-red-300 text-red-800{% endif %}">{% if p.method == "cash" and p.status == "pending" %}{% translate "Waiting to be reconciled" %}{% else %}{{ p.get_status_display }}{% endif %}</span>
+          </p>
+          <p class="mt-1 text-xs text-muted">{{ p.submitted_at|date:"j M, H:i"|digits }}{% if p.sender_number %} · {% translate "from" %} {{ p.sender_number }}{% endif %}{% if p.reviewed_by %} · {% translate "checked by" %} {{ p.reviewed_by.get_short_name }}{% endif %}{% if p.rejection_reason %} · {{ p.rejection_reason }}{% endif %}</p>
+          {% if p.status == "pending" %}
+            <div class="mt-3 flex flex-wrap items-start gap-2">
+              <form method="post" action="{% url 'dashboard:payment_action' p.pk %}">{% csrf_token %}<input type="hidden" name="action" value="verify"><button type="submit" class="btn-primary text-sm">{% if p.method == "cash" %}{% translate "Cash received: reconcile" %}{% else %}{% translate "Verify: money received" %}{% endif %}<span class="sr-only"> {{ p.reference }}</span></button></form>
+              {% if p.method == "bkash" %}
+                <details class="min-w-0 flex-1">
+                  <summary class="btn-outline cursor-pointer list-none text-sm">{% translate "Reject" %}<span class="sr-only"> {{ p.reference }}</span></summary>
+                  <form method="post" action="{% url 'dashboard:payment_action' p.pk %}" class="form-stack mt-2 space-y-2">
+                    {% csrf_token %}<input type="hidden" name="action" value="reject">
+                    <label for="reason-{{ p.pk }}">{% translate "Reason (sent to the customer)" %}</label>
+                    <input id="reason-{{ p.pk }}" name="reason" maxlength="300" placeholder="{% translate 'e.g. No payment with this ID was received' %}">
+                    <button type="submit" class="btn border border-red-300 text-sm text-red-800 hover:bg-red-50">{% translate "Reject and tell the customer" %}</button>
+                  </form>
+                </details>
+              {% endif %}
+            </div>
+            {% if p.method == "bkash" %}<p class="mt-2 text-xs text-muted">{% translate "Verify only after you see this transaction ID and amount in your bKash account." %}</p>{% endif %}
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% elif not order.is_cancelled %}
+    <p class="mt-3 text-sm text-muted">{% translate "No payment received yet. The customer sees the bKash details on their order page." %}</p>
+  {% endif %}
+
+  {% if can_record_cash %}
+    <details class="mt-4">
+      <summary class="cursor-pointer text-sm font-semibold">{% translate "Record cash collected by the courier" %}</summary>
+      <form method="post" action="{% url 'dashboard:order_action' req.reference %}" class="form-stack mt-3 space-y-3">
+        {% csrf_token %}<input type="hidden" name="action" value="cash">
+        {% include "partials/field.html" with field=cash_form.amount %}
+        {% include "partials/field.html" with field=cash_form.courier %}
+        {% include "partials/field.html" with field=cash_form.note %}
+        <button type="submit" class="btn-outline">{% translate "Record cash" %}</button>
+      </form>
+    </details>
+  {% endif %}
+
+  {% if refunds %}
+    <ul class="mt-4 space-y-1 text-sm">{% for r in refunds %}<li>{% translate "Refunded" %} {{ r.amount_paisa|bdt }} · {{ r.get_method_display }}{% if r.reference %} · {{ r.reference }}{% endif %} · <span class="text-muted">{{ r.created_at|date:"j M"|digits }}</span></li>{% endfor %}</ul>
+  {% endif %}
+  {% if refund_form %}
+    <details class="mt-4" {% if order.is_cancelled %}open{% endif %}>
+      <summary class="cursor-pointer text-sm font-semibold">{% blocktranslate with amount=refundable_paisa|bdt %}Record a refund (up to {{ amount }}){% endblocktranslate %}</summary>
+      <form method="post" action="{% url 'dashboard:order_action' req.reference %}" class="form-stack mt-3 space-y-3">
+        {% csrf_token %}<input type="hidden" name="action" value="refund">
+        {% include "partials/field.html" with field=refund_form.amount %}
+        {% include "partials/field.html" with field=refund_form.method %}
+        {% include "partials/field.html" with field=refund_form.reference %}
+        {% include "partials/field.html" with field=refund_form.note %}
+        <button type="submit" class="btn-outline">{% translate "Record refund" %}</button>
+      </form>
+    </details>
+  {% endif %}
+
+  {% if next_steps %}
+    <h3 class="mt-6 text-lg font-semibold">{% translate "Next step" %}</h3>
+    <div class="mt-3 space-y-3">
+      {% for s in next_steps %}
+        <form method="post" action="{% url 'dashboard:order_action' req.reference %}" class="form-stack space-y-3 rounded-xl border border-line p-3">
+          {% csrf_token %}<input type="hidden" name="action" value="fulfil"><input type="hidden" name="step" value="{{ s.step }}">
+          {% if s.step == "dispatched" and not s.blocked %}
+            {% include "partials/field.html" with field=fulfilment_form.carrier %}
+            {% include "partials/field.html" with field=fulfilment_form.tracking_number %}
+            {% include "partials/field.html" with field=fulfilment_form.tracking_url %}
+          {% endif %}
+          <button type="submit" class="{% if s.blocked %}btn-outline{% else %}btn-primary{% endif %}" {% if s.blocked %}disabled aria-describedby="blocked-{{ s.step }}"{% endif %}>{% blocktranslate with label=s.label %}Mark as: {{ label }}{% endblocktranslate %}</button>
+          {% if s.blocked %}<p id="blocked-{{ s.step }}" class="text-xs text-muted">{{ s.blocked }}</p>{% endif %}
+        </form>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>

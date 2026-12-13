@@ -1,0 +1,25 @@
+{% extends "accounts/base_account.html" %}
+{% load i18n %}
+
+{% block account_content %}
+<h1 class="heading-lg">{% blocktranslate with name=user.get_short_name %}Welcome, {{ name }}{% endblocktranslate %}</h1>
+<p class="mt-2 text-muted">{% translate "Your enquiries, orders, chats and invoices will all live here." %}</p>
+
+<div class="card mt-8 max-w-xl p-7">
+  <h2 class="heading-md">{% translate "Your details" %}</h2>
+  <p class="mt-1 text-sm text-muted">{% translate "Email" %}: {{ user.email }}</p>
+  <form method="post" class="form-stack mt-6" novalidate>
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      <div>
+        {{ field.label_tag }}
+        {{ field }}
+        {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    <button type="submit" class="btn-primary">{% translate "Save" %}</button>
+  </form>
+</div>
+{% endblock %}

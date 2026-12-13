@@ -1,0 +1,50 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load i18n core_tags %}
+{% block title %}{% if code %}{{ code.code }}{% else %}{% translate "New code" %}{% endif %} · {% translate "Dashboard" %}{% endblock %}
+
+{% block dashboard_content %}
+<p class="text-sm"><a href="{% url 'dashboard:promotions' %}" class="text-muted">{% translate "Discount codes" %}</a><span class="text-muted" aria-hidden="true"> / </span><span aria-current="page">{% if code %}{{ code.code }}{% else %}{% translate "New code" %}{% endif %}</span></p>
+<h1 class="heading-lg mt-2">{% if code %}{% blocktranslate with c=code.code %}Edit {{ c }}{% endblocktranslate %}{% else %}{% translate "New discount code" %}{% endif %}</h1>
+
+<form method="post" class="form-stack mt-6 max-w-2xl space-y-6" novalidate>
+  {% csrf_token %}
+  {% include "partials/form_errors.html" %}
+  <fieldset class="card space-y-4 p-6">
+    <legend class="px-1"><h2 class="heading-md">{% translate "The code" %}</h2></legend>
+    {% include "partials/field.html" with field=form.code %}
+    {% include "partials/field.html" with field=form.description %}
+    <label class="mb-0 flex items-center gap-3 font-normal" for="{{ form.is_active.id_for_label }}">{{ form.is_active }} {{ form.is_active.label }}</label>
+  </fieldset>
+  <fieldset class="card space-y-4 p-6">
+    <legend class="px-1"><h2 class="heading-md">{% translate "Discount" %}</h2></legend>
+    <div><p class="font-semibold">{{ form.kind.label }}</p><div class="mt-2 flex flex-wrap gap-4">{% for radio in form.kind %}<label for="{{ radio.id_for_label }}" class="mb-0 flex items-center gap-2 font-normal">{{ radio.tag }} {{ radio.choice_label }}</label>{% endfor %}</div>{{ form.kind.errors }}</div>
+    <div class="grid gap-4 sm:grid-cols-2">
+      {% include "partials/field.html" with field=form.percent %}
+      {% include "partials/field.html" with field=form.max_discount_taka %}
+      {% include "partials/field.html" with field=form.amount_taka %}
+      {% include "partials/field.html" with field=form.min_items_taka %}
+    </div>
+  </fieldset>
+  <fieldset class="card space-y-4 p-6">
+    <legend class="px-1"><h2 class="heading-md">{% translate "Who and when" %}</h2></legend>
+    <div><p class="font-semibold">{{ form.eligibility.label }}</p><div class="mt-2 space-y-2">{% for radio in form.eligibility %}<label for="{{ radio.id_for_label }}" class="mb-0 flex items-center gap-2 font-normal">{{ radio.tag }} {{ radio.choice_label }}</label>{% endfor %}</div>{{ form.eligibility.errors }}</div>
+    {% include "partials/field.html" with field=form.customer_emails %}
+    <div class="grid gap-4 sm:grid-cols-2">
+      {% include "partials/field.html" with field=form.starts_on %}
+      {% include "partials/field.html" with field=form.ends_on %}
+      {% include "partials/field.html" with field=form.max_redemptions %}
+      {% include "partials/field.html" with field=form.max_per_customer %}
+    </div>
+  </fieldset>
+  <div class="flex flex-wrap gap-3"><button type="submit" class="btn-primary">{% translate "Save code" %}</button><a href="{% url 'dashboard:promotions' %}" class="btn-quiet">{% translate "Cancel" %}</a></div>
+</form>
+
+{% if redemptions %}
+<section class="mt-10" aria-labelledby="used-h">
+  <h2 id="used-h" class="heading-md">{% translate "Orders that used it" %}</h2>
+  <ul class="mt-3 space-y-2 text-sm">
+    {% for r in redemptions %}<li class="card flex flex-wrap justify-between gap-2 p-3"><span><a href="{% url 'dashboard:request_detail' r.order.request.reference %}#order">{{ r.order.request.reference }}</a> · {{ r.customer.get_full_name }}</span><span>−{{ r.discount_paisa|bdt }} · {{ r.created_at|date:"j M Y"|digits }}{% if r.released_at %} · <span class="badge">{% translate "Order cancelled: use given back" %}</span>{% endif %}</span></li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

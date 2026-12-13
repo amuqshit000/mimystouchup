@@ -1,0 +1,8 @@
+{% load i18n %}
+{% if items %}
+  <ul class="columns-2 gap-3 sm:gap-4 lg:columns-3">
+    {% for item in items %}<li class="mb-3 break-inside-avoid sm:mb-4">{% include "partials/gallery_item.html" %}</li>{% endfor %}
+  </ul>
+{% else %}
+  <p class="rounded-sm border border-noir-ink/15 p-8 text-noir-muted">{% translate "New photos are on the way." %}</p>
+{% endif %}

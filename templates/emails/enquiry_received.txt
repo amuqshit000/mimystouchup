@@ -1,0 +1,3 @@
+{% extends "emails/base.txt" %}{% load i18n %}{% block content %}{% blocktranslate %}Thank you for your enquiry {{ reference }}. Mimy will review the date, timing and travel and reply in your private chat, usually within a day.{% endblocktranslate %}
+
+{% translate "Nothing is booked yet: you'll receive a quote to accept first, and Mimy then confirms the booking." %}{% endblock %}{% block action_label %}{% translate "View your enquiry" %}{% endblock %}

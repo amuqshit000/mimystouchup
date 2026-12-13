@@ -1,0 +1,22 @@
+{% load core_tags %}
+{# Calm, taupe page header with soft leaf shadows: kicker, title, lead and an optional photo. #}
+{# Expects: kicker, title (may contain safe HTML via title_html), lead; optional image (FieldFile) + image_alt, word (faint background word). #}
+<section class="container-wide">
+  <div class="hero-card taupe-bg leaf-shadow grid items-center gap-10 px-6 py-16 sm:px-12 sm:py-24 lg:grid-cols-12 lg:px-20" data-depth-scene>
+    {% if word %}<p class="wordmark absolute -bottom-[0.12em] left-6 text-ink/[0.05] [font-size:min(18vw,15rem)]" aria-hidden="true" data-parallax="-0.2">{{ word }}</p>{% endif %}
+    <div class="relative {% if image or placeholder %}lg:col-span-6{% else %}lg:col-span-9{% endif %}">
+      <p class="kicker">{{ kicker }}</p>
+      <h1 class="heading-xl editorial mt-5">{{ title }}{% if title_em %} {{ title_em }}{% endif %}.</h1>
+      {% if lead %}<p class="lead mt-6 max-w-xl">{{ lead }}</p>{% endif %}
+    </div>
+    {% if image %}
+      <div class="relative lg:col-span-5 lg:col-start-8" data-depth="1.2" data-depth-tilt>
+        {% responsive_img image alt=image_alt sizes="(min-width: 1024px) 35vw, 90vw" css="arch aspect-[4/5] w-full max-w-md object-cover shadow-2xl lg:ml-auto" width=700 height=875 priority=True %}
+      </div>
+    {% elif placeholder %}
+      <div class="relative lg:col-span-5 lg:col-start-8">
+        <div class="placeholder-img aspect-[4/5] arch w-full max-w-md shadow-2xl lg:ml-auto" role="img" aria-label="{{ placeholder }}"></div>
+      </div>
+    {% endif %}
+  </div>
+</section>

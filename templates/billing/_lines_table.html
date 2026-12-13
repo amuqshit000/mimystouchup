@@ -1,0 +1,35 @@
+{% load i18n core_tags %}
+{# Agreed lines with totals. Expects: lines, doc (a quote or invoice with subtotal/discount/tax/total). #}
+<table class="w-full text-left text-sm">
+  <caption class="sr-only">{% translate "Charges" %}</caption>
+  <thead class="text-muted">
+    <tr>
+      <th scope="col" class="py-2 font-normal">{% translate "Item" %}</th>
+      <th scope="col" class="py-2 text-right font-normal">{% translate "Qty" %}</th>
+      <th scope="col" class="hidden py-2 text-right font-normal sm:table-cell">{% translate "Price each" %}</th>
+      <th scope="col" class="py-2 text-right font-normal">{% translate "Amount" %}</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for line in lines %}
+      <tr class="border-t border-line align-top">
+        <td class="py-2 pr-2">{% if line.kind == "travel" %}{% translate "Travel" %}{% else %}{{ line|tr:"description" }}{% endif %}</td>
+        <td class="py-2 text-right">{{ line.quantity|digits }}</td>
+        <td class="hidden py-2 text-right sm:table-cell">{{ line.unit_price_paisa|bdt }}</td>
+        <td class="py-2 text-right whitespace-nowrap">{{ line.amount_paisa|bdt }}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+  <tfoot>
+    {% if doc.discount_paisa or doc.tax_paisa %}
+      <tr class="border-t border-line"><th scope="row" colspan="2" class="py-2 font-normal text-muted sm:hidden">{% translate "Subtotal" %}</th><th scope="row" colspan="3" class="hidden py-2 font-normal text-muted sm:table-cell">{% translate "Subtotal" %}</th><td class="py-2 text-right whitespace-nowrap">{{ doc.subtotal_paisa|bdt }}</td></tr>
+    {% endif %}
+    {% if doc.discount_paisa %}
+      <tr><th scope="row" colspan="2" class="py-1 font-normal text-muted sm:hidden">{% translate "Discount" %}</th><th scope="row" colspan="3" class="hidden py-1 font-normal text-muted sm:table-cell">{% translate "Discount" %}</th><td class="py-1 text-right whitespace-nowrap">−{{ doc.discount_paisa|bdt }}</td></tr>
+    {% endif %}
+    {% if doc.tax_paisa %}
+      <tr><th scope="row" colspan="2" class="py-1 font-normal text-muted sm:hidden">{{ doc.tax_label }}</th><th scope="row" colspan="3" class="hidden py-1 font-normal text-muted sm:table-cell">{{ doc.tax_label }}</th><td class="py-1 text-right whitespace-nowrap">{{ doc.tax_paisa|bdt }}</td></tr>
+    {% endif %}
+    <tr class="border-t-2 border-ink/20"><th scope="row" colspan="2" class="py-3 text-base font-semibold sm:hidden">{% translate "Total" %}</th><th scope="row" colspan="3" class="hidden py-3 text-base font-semibold sm:table-cell">{% translate "Total" %}</th><td class="py-3 text-right text-base font-semibold whitespace-nowrap">{{ doc.total_paisa|bdt }}</td></tr>
+  </tfoot>
+</table>

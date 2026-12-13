@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local secrets and tools
+.env
+.local/
+.claude/settings.local.json
+
+# Generated
+staticfiles/
+static/css/site.css
+locale/**/*.mo
+var/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Production secrets and backups
+.env.production
+backups/

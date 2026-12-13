@@ -1,0 +1,4 @@
+<div id="chat-poller" hidden
+     hx-get="{{ poll_url }}?after={{ last_id }}{% for i in pending_list %}&amp;pending={{ i }}{% endfor %}"
+     hx-trigger="every {{ poll_seconds }}s, chat-sent from:body"
+     hx-swap="outerHTML"></div>

@@ -1,0 +1,32 @@
+# HTTPS (automatic Let's Encrypt certificates), public images, and everything else to Django.
+# SITE_DOMAIN comes from .env.production. With SITE_DOMAIN=localhost Caddy uses its own
+# local certificate authority instead, for testing.
+
+{$SITE_DOMAIN} {
+	encode zstd gzip
+
+	# Four 8 MB photos plus the form fit comfortably.
+	request_body {
+		max_size 40MB
+	}
+
+	# Public images only. Customer uploads live in a separate volume that Caddy never sees;
+	# Django serves them after an ownership check.
+	handle_path /media/* {
+		root * /srv/media
+		file_server
+		header Cache-Control "public, max-age=2592000"
+		header X-Content-Type-Options "nosniff"
+	}
+
+	handle {
+		reverse_proxy web:8000
+	}
+
+	header -Server
+	log
+}
+
+www.{$SITE_DOMAIN} {
+	redir https://{$SITE_DOMAIN}{uri} permanent
+}

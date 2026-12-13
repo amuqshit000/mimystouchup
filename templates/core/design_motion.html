@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% load core_tags %}
+{% block title %}Motion options · Mimy's Touchup{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+
+{# Local-only demos (DEBUG). Not translated: a working page for choosing features. #}
+{% block content %}
+<section class="container-page pt-14 pb-8">
+  <h1 class="font-display text-5xl sm:text-6xl">Motion and interaction options</h1>
+  <p class="mt-4 max-w-2xl text-muted">Six features taken from award-winning beauty and fashion sites (Ever, Almada Label, Davaris Textiles). They all work here with your real photos. Try each one, then choose the ones you want. Each also works on phones, with the keyboard, and is switched off for people who turn off motion.</p>
+</section>
+
+{# ---------- A. Detail zoom story ---------- #}
+<section class="border-t border-line" aria-labelledby="demo-a">
+  <div class="container-page pt-12">
+    <h2 id="demo-a" class="font-display text-3xl"><span class="text-accent">A.</span> Detail zoom story</h2>
+    <p class="mt-2 max-w-2xl text-muted">Inspired by Ever. The portrait stays still while you scroll, and the camera moves in to each detail Mimy works on, with her note beside it. Suggested for the home page or About page. Scroll slowly through this section.</p>
+  </div>
+  {% if closeup %}
+  <div class="zoom-story mt-8" data-zoom-story>
+    <div class="zoom-story-pin grid gap-0 lg:grid-cols-2">
+      <div class="zoom-story-stage photo-cinematic h-[55svh] lg:h-full">
+        {% responsive_img closeup.image alt=closeup|tr:"alt" sizes="(min-width: 1024px) 50vw, 100vw" width=900 height=1200 %}
+      </div>
+      <ol class="flex flex-col justify-center gap-8 px-6 py-8 sm:px-12 lg:px-16">
+        <li class="zoom-story-step" data-zoom-step data-x="46%" data-y="26%" data-s="2.4">
+          <h3 class="font-display text-3xl">Eyes that hold the photo</h3>
+          <p class="mt-2 max-w-md text-muted">Soft shimmer on the lid, a lifted liner and lashes that read in every picture, from the nikah to the stage.</p>
+        </li>
+        <li class="zoom-story-step" data-zoom-step data-x="35%" data-y="42%" data-s="2.6">
+          <h3 class="font-display text-3xl">Lips that last the day</h3>
+          <p class="mt-2 max-w-md text-muted">A layered, long-wear colour matched to the outfit, so it survives the food, the photos and the goodbyes.</p>
+        </li>
+        <li class="zoom-story-step" data-zoom-step data-x="30%" data-y="40%" data-s="1.7">
+          <h3 class="font-display text-3xl">Skin first, always</h3>
+          <p class="mt-2 max-w-md text-muted">Prep and a base that still looks like skin in daylight and under flash.</p>
+        </li>
+      </ol>
+    </div>
+  </div>
+  {% endif %}
+</section>
+
+{# ---------- B. Photo morph ---------- #}
+<section class="container-page border-t border-line py-14" aria-labelledby="demo-b">
+  <h2 id="demo-b" class="font-display text-3xl"><span class="text-accent">B.</span> Photo morph between pages</h2>
+  <p class="mt-2 max-w-2xl text-muted">From Almada Label. Tap a card and its photo glides into the main photo of the next page, so customers never lose their place. Suggested for every service, product and portfolio card. It works in Chrome and Edge; other browsers simply change page. Tap a card below, then use Back.</p>
+  <ul class="mt-8 grid gap-6 sm:grid-cols-3">
+    {% for service in services %}
+      <li data-morph>{% include "partials/service_card.html" %}</li>
+    {% endfor %}
+  </ul>
+</section>
+
+{# ---------- C. Fabric zoom ---------- #}
+{% with image=product.primary_image %}
+<section class="container-page border-t border-line py-14" aria-labelledby="demo-c">
+  <h2 id="demo-c" class="font-display text-3xl"><span class="text-accent">C.</span> Fabric zoom</h2>
+  <p class="mt-2 max-w-2xl text-muted">A shop standard, and Davaris's focus on textile detail. Click or tap the photo to zoom in, then move around to see the weave and embroidery. Click again or press Escape to zoom out. Suggested for Ferry product photos.</p>
+  {% if image %}
+  <div class="mt-8 max-w-md" data-zoom>
+    {% responsive_img image.image alt=image|tr:"alt" sizes="28rem" css="aspect-[4/5] w-full object-cover" width=600 height=750 %}
+    <button type="button" class="zoom-hint" data-zoom-toggle aria-pressed="false">Zoom</button>
+  </div>
+  {% endif %}
+</section>
+
+{# ---------- D. Fly to cart ---------- #}
+<section class="container-page border-t border-line py-14" aria-labelledby="demo-d">
+  <h2 id="demo-d" class="font-display text-3xl"><span class="text-accent">D.</span> Fly to cart</h2>
+  <p class="mt-2 max-w-2xl text-muted">When the piece is added, its photo flies into the cart button and the button gives a small bump. It confirms the add at a glance. Suggested for Ferry's Add to cart button. Choose a size and colour, then add. This really adds the piece to your local cart and opens the product page.</p>
+  {% if product and image %}
+  <div class="mt-8 grid max-w-3xl items-start gap-8 sm:grid-cols-2">
+    <div data-fly-image>{% responsive_img image.image alt="" sizes="20rem" css="aspect-[4/5] w-full object-cover" width=480 height=600 %}</div>
+    <div>
+      <p class="mb-4 flex justify-end"><a href="{% url 'ferry:cart' %}" class="btn-outline px-5 py-2.5" data-cart-target>Cart</a></p>
+      <form method="post" action="{% url 'ferry:cart_add' product.slug %}" class="form-stack space-y-5" data-fly-to-cart>
+        {% csrf_token %}
+        {% for group in product.option_groups.all %}
+          <fieldset {% if group.is_required %}data-required{% endif %}>
+            <legend class="mb-2 text-sm font-semibold">{{ group|tr:"name" }}</legend>
+            <div class="flex flex-wrap gap-2">
+              {% for value in group.values.all %}
+                <label class="chip mb-0 has-[:checked]:border-ink has-[:checked]:bg-ink has-[:checked]:text-surface"><input type="radio" name="option-{{ group.pk }}" value="{{ value.pk }}" class="sr-only">{{ value|tr:"label" }}</label>
+              {% endfor %}
+            </div>
+          </fieldset>
+        {% endfor %}
+        <input type="hidden" name="quantity" value="1">
+        <button type="submit" class="btn-primary">Add to cart</button>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+</section>
+{% endwith %}
+
+{# ---------- E. Stacking steps ---------- #}
+<section class="container-page border-t border-line py-14" aria-labelledby="demo-e">
+  <h2 id="demo-e" class="font-display text-3xl"><span class="text-accent">E.</span> Stacking steps</h2>
+  <p class="mt-2 max-w-2xl text-muted">From Ever's pinned sections. As you scroll, each booking step slides up and stacks on the one before, like cards being dealt, so the three steps read as a sequence. Suggested for "How booking works".</p>
+  <ol class="stack-steps mt-8 max-w-2xl space-y-6 pb-[30vh]">
+    <li class="p-8"><span class="font-display text-5xl text-accent">1</span><h3 class="mt-4 text-lg font-medium">Send an enquiry</h3>
+      <p class="mt-2 text-sm text-muted">Pick a date, the services you need and whether you'd like the studio or your venue.</p></li>
+    <li class="p-8"><span class="font-display text-5xl text-accent">2</span><h3 class="mt-4 text-lg font-medium">Get your quote</h3>
+      <p class="mt-2 text-sm text-muted">Mimy reviews timing and travel, then sends a clear quote. Ask questions in your private chat.</p></li>
+    <li class="p-8"><span class="font-display text-5xl text-accent">3</span><h3 class="mt-4 text-lg font-medium">Accept and relax</h3>
+      <p class="mt-2 text-sm text-muted">Accept the quote and Mimy confirms your booking. No deposit is needed.</p></li>
+  </ol>
+</section>
+
+{# ---------- H. Before / after ---------- #}
+<section class="container-page border-t border-line py-14" aria-labelledby="demo-h">
+  <h2 id="demo-h" class="font-display text-3xl"><span class="text-accent">F.</span> Before and after slider</h2>
+  <p class="mt-2 max-w-2xl text-muted">Drag the line, or tab to it and use the arrow keys, to compare a bride before and after. This is the most persuasive proof a makeup artist can show. <strong class="text-ink">The "before" here is the same photo with the colour drained, as a stand-in.</strong> On the live site it needs real before and after pairs from Mimy, and I'd add a "before photo" field to portfolio items in the admin.</p>
+  {% if closeup %}
+  <div class="compare mt-8 aspect-[4/5] max-w-md" data-compare>
+    {% responsive_img closeup.image alt="Before (simulated)" sizes="28rem" css="absolute inset-0 h-full w-full object-cover grayscale-[0.6] brightness-[0.85] contrast-[0.85]" width=600 height=750 %}
+    <div class="compare-after">{% responsive_img closeup.image alt="After" sizes="28rem" css="h-full w-full object-cover" width=600 height=750 %}</div>
+    <span class="compare-label left-3">Before</span><span class="compare-label right-3">After</span>
+    <input type="range" min="0" max="100" value="50" aria-label="Compare before and after">
+    <span class="compare-line" aria-hidden="true"></span>
+  </div>
+  {% endif %}
+</section>
+
+<section class="container-page border-t border-line py-14">
+  <h2 class="font-display text-3xl">Two more I found, not built here</h2>
+  <ul class="mt-4 max-w-2xl list-disc space-y-3 pl-5 text-muted">
+    <li><strong class="text-ink">Smooth inertia scrolling</strong> (Lenis, on Davaris and Ever): the page glides to a stop after a scroll. It feels luxurious, but it changes how scrolling feels everywhere, can feel laggy on low-end Android phones, and needs a small new library.</li>
+    <li><strong class="text-ink">Looping video instead of 3D</strong> (Davaris, Thebe Magugu, Ever): short silent clips, such as fabric moving or a bride turning, in place of still photos. Their "3D" is mostly this. It needs real clips from Mimy or Ferry.</li>
+  </ul>
+</section>
+{% endblock %}

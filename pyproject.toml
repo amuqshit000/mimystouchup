@@ -1,0 +1,63 @@
+[project]
+name = "mimystouchup"
+version = "0.1.0"
+description = "Mimy's Touchup bridal beauty site and Ferry boutique"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "django>=5.2.8,<5.3",
+    "psycopg[binary]>=3.2",
+    "django-environ>=0.12",
+    "django-allauth>=65.3",
+    "django-phonenumber-field[phonenumberslite]>=8.0",
+    "argon2-cffi>=23.1",
+    "django-csp>=4.0",
+    "django-htmx>=1.22",
+    "django-tailwind-cli>=4.0",
+    "whitenoise>=6.8",
+    "pillow>=11.0",
+    "tzdata>=2025.1",
+    "gunicorn>=23.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-django>=4.9",
+    "factory-boy>=3.3",
+    "coverage>=7.6",
+    "ruff>=0.8",
+    "djlint>=1.36",
+    "pre-commit>=4.0",
+    "babel>=2.19.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+python_files = ["test_*.py", "tests.py"]
+addopts = "--reuse-db -q"
+testpaths = ["apps"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+extend-exclude = ["**/migrations/*", ".claude"]  # .claude holds third-party skills
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "DJ", "S"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/*" = ["S105", "S106"]
+"apps/conftest.py" = ["S105", "S106"]
+"scripts/bn_translations.py" = ["E501"]
+"config/settings/*" = ["S105"]
+
+[tool.djlint]
+profile = "django"
+indent = 2
+max_line_length = 120
+ignore = "H006,H021,H030"

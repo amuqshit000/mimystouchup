@@ -1,0 +1,1 @@
+{% load i18n %}{% if amended %}{% blocktranslate %}Order {{ reference }} updated: invoice {{ invoice }}{% endblocktranslate %}{% else %}{% blocktranslate %}Order {{ reference }} placed: invoice {{ invoice }}{% endblocktranslate %}{% endif %}

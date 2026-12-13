@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block ambient %}<span hidden data-no-smooth-scroll></span>{% endblock %}
+{% load i18n core_tags %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block title %}{% translate "Dashboard" %} · {% translate "Mimy's Touchup" %}{% endblock %}
+
+{% block main %}
+<div class="container-page grid gap-8 py-10 lg:grid-cols-5">
+  <aside class="lg:col-span-1">
+    <p class="eyebrow">{% translate "Staff" %}</p>
+    <p class="mt-2 text-sm">{{ user.get_full_name }} · <span class="text-muted">{{ user.get_role_display }}</span></p>
+    <nav class="mt-6" aria-label="{% translate 'Dashboard' %}">
+      <ul class="flex flex-wrap gap-1 lg:flex-col">
+        <li><a href="{% url 'dashboard:overview' %}" class="nav-link block" {% if not slug and request.resolver_match.url_name == 'overview' %}aria-current="page"{% endif %}>{% translate "Overview" %}</a></li>
+        <li><a href="{% url 'dashboard:inbox' %}" class="nav-link block" {% if request.resolver_match.url_name == 'inbox' or request.resolver_match.url_name == 'request_detail' or request.resolver_match.url_name == 'quote_form' %}aria-current="page"{% endif %}>{% translate "Inbox" %}{% include "partials/unread_badge.html" %}</a></li>
+        <li><a href="{% url 'dashboard:calendar' %}" class="nav-link block" {% if request.resolver_match.url_name == 'calendar' %}aria-current="page"{% endif %}>{% translate "Calendar" %}</a></li>
+        <li><a href="{% url 'dashboard:invoices' %}" class="nav-link block" {% if request.resolver_match.url_name == 'invoices' or request.resolver_match.url_name == 'invoice_detail' %}aria-current="page"{% endif %}>{% translate "Invoices" %}</a></li>
+        <li><a href="{% url 'dashboard:orders' %}" class="nav-link block" {% if request.resolver_match.url_name == 'orders' %}aria-current="page"{% endif %}>{% translate "Orders" %}</a></li>
+        <li><a href="{% url 'dashboard:payments' %}" class="nav-link block" {% if request.resolver_match.url_name == 'payments' %}aria-current="page"{% endif %}>{% translate "Payments" %}{% if pending_payments %} <span class="badge ml-1 bg-highlight/15 text-highlight">{{ pending_payments|digits }}<span class="sr-only"> {% translate "waiting to be checked" %}</span></span>{% endif %}</a></li>
+        <li><a href="{% url 'dashboard:reviews' %}" class="nav-link block" {% if request.resolver_match.url_name == 'reviews' %}aria-current="page"{% endif %}>{% translate "Reviews" %}{% if pending_reviews %} <span class="badge ml-1 bg-highlight/15 text-highlight">{{ pending_reviews|digits }}<span class="sr-only"> {% translate "waiting for approval" %}</span></span>{% endif %}</a></li>
+        <li><a href="{% url 'dashboard:promotions' %}" class="nav-link block" {% if request.resolver_match.url_name == 'promotions' or request.resolver_match.url_name == 'promotion_new' or request.resolver_match.url_name == 'promotion_edit' %}aria-current="page"{% endif %}>{% translate "Discount codes" %}</a></li>
+        <li><a href="{% url 'dashboard:expenses' %}" class="nav-link block" {% if request.resolver_match.url_name == 'expenses' or request.resolver_match.url_name == 'expense_edit' %}aria-current="page"{% endif %}>{% translate "Expenses" %}</a></li>
+        <li><a href="{% url 'dashboard:reports' %}" class="nav-link block" {% if request.resolver_match.url_name == 'reports' %}aria-current="page"{% endif %}>{% translate "Reports" %}</a></li>
+        <li><a href="{% url 'dashboard:assistant' %}" class="nav-link block" {% if request.resolver_match.url_name == 'assistant' %}aria-current="page"{% endif %}>{% translate "Assistant" %}</a></li>
+        <li><a href="{% url 'dashboard:moderation' %}" class="nav-link block" {% if request.resolver_match.url_name == 'moderation' %}aria-current="page"{% endif %}>{% translate "Photo review" %}</a></li>
+        {% for key, value in sections.items %}
+          <li><a href="{% url 'dashboard:section' key %}" class="nav-link block" {% if slug == key %}aria-current="page"{% endif %}>{{ value.0 }}</a></li>
+        {% endfor %}
+        {% if user.is_owner %}
+          <li><a href="{% url 'dashboard:roles' %}" class="nav-link block" {% if request.resolver_match.url_name == 'roles' %}aria-current="page"{% endif %}>{% translate "Roles" %}</a></li>
+        {% endif %}
+        <li><a href="{% url 'admin:index' %}" class="nav-link block">{% translate "System admin" %} ↗</a></li>
+        <li><a href="{% url 'dashboard:help' %}" class="nav-link block" {% if request.resolver_match.url_name == 'help' %}aria-current="page"{% endif %}>{% translate "Help" %}</a></li>
+      </ul>
+    </nav>
+    {% if multilingual %}<form action="{% url 'set_language' %}" method="post" class="mt-6 flex gap-2 text-xs">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button type="submit" name="language" value="en" class="chip" {% if lang == 'en' %}aria-current="true"{% endif %}>EN</button>
+      <button type="submit" name="language" value="bn" class="chip" lang="bn" {% if lang == 'bn' %}aria-current="true"{% endif %}>বাংলা</button>
+    </form>{% endif %}
+  </aside>
+  <div class="min-w-0 lg:col-span-4">
+    {% block dashboard_content %}{% endblock %}
+  </div>
+</div>
+{% endblock %}
+{% block footer %}<footer class="border-t border-line py-6 text-center text-xs text-muted no-print">{% translate "Mimy's Touchup and Ferry · staff dashboard" %}</footer>{% endblock %}

@@ -1,0 +1,14 @@
+{% load i18n core_tags %}
+{# Private measurements per requested item. Expects: measurement_lines; staff_view optional. #}
+{% if measurement_lines %}
+<section class="card {% if not staff_view %}mt-6{% endif %} p-6" aria-labelledby="measure-h">
+  <h2 id="measure-h" class="heading-md">{% if staff_view %}{% translate "Measurements" %}{% else %}{% translate "Your measurements" %}{% endif %}</h2>
+  {% if not staff_view %}<p class="mt-1 text-sm text-muted">{% translate "Only you and Ferry can see these." %}</p>{% endif %}
+  {% for line in measurement_lines %}
+    <h3 class="mt-4 font-semibold">{{ line|tr:"product_name" }}{% if line|tr:"options" %} <span class="text-sm font-normal text-muted">· {{ line|tr:"options" }}</span>{% endif %}</h3>
+    <dl class="mt-2 grid grid-cols-2 gap-x-6 gap-y-1 text-sm sm:grid-cols-3">
+      {% for m in line.measurements.all %}<div class="flex justify-between gap-2 border-b border-line py-1"><dt class="text-muted">{{ m|tr:"label" }}</dt><dd>{{ m.value|floatformat:"-1"|digits }} {{ m.get_unit_display }}</dd></div>{% endfor %}
+    </dl>
+  {% endfor %}
+</section>
+{% endif %}

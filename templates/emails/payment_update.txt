@@ -1,0 +1,5 @@
+{% extends "emails/base.txt" %}{% load i18n core_tags %}{% block content %}{% if verified %}{% if method == "cash" %}{% blocktranslate with amount=amount_paisa|bdt %}We've received the cash payment of {{ amount }} for order {{ reference }}. Thank you!{% endblocktranslate %}{% else %}{% blocktranslate with amount=amount_paisa|bdt %}Your bKash payment {{ trx }} of {{ amount }} for order {{ reference }} has been verified. Thank you!{% endblocktranslate %}{% endif %}{% if outstanding_paisa %}
+
+{% translate "Still to pay" %}: {{ outstanding_paisa|bdt }}{% endif %}{% else %}{% blocktranslate %}We couldn't match bKash transaction ID {{ trx }} to a payment for order {{ reference }}. Please check the ID in your bKash app and send the correct one from your order page.{% endblocktranslate %}{% if reason %}
+
+{{ reason }}{% endif %}{% endif %}{% endblock %}{% block action_label %}{% translate "View your order" %}{% endblock %}

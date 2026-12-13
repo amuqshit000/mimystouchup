@@ -1,0 +1,5 @@
+{% extends "emails/base.txt" %}{% load i18n core_tags %}{% block content %}{% blocktranslate %}Your invoice {{ invoice }} for booking {{ reference }} is ready.{% endblocktranslate %}
+
+{% translate "Total" %}: {{ total_paisa|bdt }}
+
+{% translate "Open it in your account to view or print it. For your security the invoice is only shown after you sign in." %}{% endblock %}{% block action_label %}{% translate "View your invoice" %}{% endblock %}

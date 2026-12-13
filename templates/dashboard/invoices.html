@@ -1,0 +1,32 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load i18n core_tags %}
+{% block title %}{% translate "Invoices" %} · {% translate "Dashboard" %}{% endblock %}
+{% block dashboard_content %}
+<h1 class="heading-lg">{% translate "Invoices" %}</h1>
+{% if invoices %}
+  <div class="mt-6 overflow-x-auto">
+    <table class="w-full min-w-[36rem] text-left text-sm">
+      <thead class="text-muted"><tr>
+        <th scope="col" class="py-2 font-normal">{% translate "Invoice" %}</th>
+        <th scope="col" class="py-2 font-normal">{% translate "Customer" %}</th>
+        <th scope="col" class="py-2 font-normal">{% translate "Appointment" %}</th>
+        <th scope="col" class="py-2 text-right font-normal">{% translate "Total" %}</th>
+        <th scope="col" class="py-2 text-right font-normal">{% translate "Status" %}</th>
+      </tr></thead>
+      <tbody>
+        {% for inv in invoices %}
+          <tr class="border-t border-line">
+            <td class="py-2"><a href="{{ inv.get_staff_url }}">{{ inv.reference }}</a><span class="block text-xs text-muted">{{ inv.issued_at|date:"j M Y"|digits }} · {{ inv.request.reference }}</span></td>
+            <td class="py-2">{{ inv.customer_name }}</td>
+            <td class="py-2">{% if inv.starts_at %}{{ inv.starts_at|date:"j M Y, H:i"|digits }}{% endif %}</td>
+            <td class="py-2 text-right whitespace-nowrap">{{ inv.total_paisa|bdt }}</td>
+            <td class="py-2 text-right">{% if inv.status == "void" %}<span class="badge">{% translate "Cancelled" %}</span>{% else %}{% translate "Issued" %}{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <p class="card mt-6 p-6 text-sm text-muted">{% translate "Invoices appear here when you confirm a booking." %}</p>
+{% endif %}
+{% endblock %}

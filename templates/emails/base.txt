@@ -1,0 +1,10 @@
+{% load i18n %}{% autoescape off %}{% if recipient_name %}{% blocktranslate with name=recipient_name %}Hello {{ name }},{% endblocktranslate %}
+
+{% endif %}{% block content %}{% endblock %}
+{% if action_url %}
+{% block action_label %}{% translate "Open in your account" %}{% endblock %}: {{ site_url }}{{ action_url }}
+{% endif %}
+--
+{% if brand == "ferry" %}Ferry · {% endif %}Mimy's Touchup
+{% translate "You're receiving this because you have an account with Mimy's Touchup. Your messages and documents are always available in your account." %}
+{% endautoescape %}

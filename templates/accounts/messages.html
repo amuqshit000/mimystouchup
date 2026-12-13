@@ -1,0 +1,26 @@
+{% extends "accounts/base_account.html" %}
+{% load i18n core_tags %}
+{% block account_content %}
+<h1 class="heading-lg">{% translate "Messages" %}</h1>
+{% if threads %}
+  <ul class="mt-8 space-y-3">
+    {% for t in threads %}
+      <li>
+        <a href="{% url 'account:thread' t.request.reference %}" class="card flex items-center justify-between gap-4 p-5 no-underline hover:border-accent">
+          <span>
+            <span class="eyebrow block">{{ t.request.business|tr:"name" }}</span>
+            <span class="mt-1 block font-semibold">{{ t.request.reference }} · {{ t.request.get_kind_display }}</span>
+            <span class="mt-1 block text-xs text-muted">{% translate "Last message" %}: {{ t.last_message_at|date:"j M Y, H:i"|digits }}</span>
+          </span>
+          {% if t.unread %}
+            <span class="badge bg-accent text-accent-ink">{% blocktranslate count n=t.unread %}{{ n }} new{% plural %}{{ n }} new{% endblocktranslate %}</span>
+          {% endif %}
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  {% translate "No conversations yet" as t %}{% translate "Each enquiry or order gets its own private chat with Mimy. Your past chats will be listed here." as b %}
+  {% include "accounts/_empty_state.html" with empty_title=t empty_body=b %}
+{% endif %}
+{% endblock %}

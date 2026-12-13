@@ -1,0 +1,57 @@
+{% load static i18n tailwind_cli django_htmx core_tags %}<!DOCTYPE html>
+{% get_current_language as LANGUAGE_CODE %}
+<html lang="{{ LANGUAGE_CODE }}" data-brand="{% block brand %}touchup{% endblock %}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% translate "Mimy's Touchup" %}{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}{% if touchup.meta_description_en %}{{ touchup|tr:"meta_description" }}{% else %}{% translate 'Bridal makeup, henna and hairstyling in Mymensingh, Nakla and Sherpur.' %}{% endif %}{% endblock %}">
+    <meta name="robots" content="{% block robots %}index, follow{% endblock %}">
+    {% seo_links %}
+    <meta property="og:site_name" content="{% translate "Mimy's Touchup" %}">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="{% if LANGUAGE_CODE == 'bn' %}bn_BD{% else %}en_US{% endif %}">
+    {% block og_image %}{% if share_image %}<meta property="og:image" content="{{ site_url }}{{ share_image.url }}">{% endif %}{% endblock %}
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="{% block theme_color %}#2b1c20{% endblock %}">
+    <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+    <meta name="htmx-config" content='{"includeIndicatorStyles": false}'>
+    <link rel="stylesheet" href="{% static 'fonts/fonts.css' %}">
+    {% tailwind_css %}
+    {% htmx_script %}
+    {% block structured_data %}{% endblock %}
+    <script src="{% static 'js/site.js' %}" defer></script>
+    <script src="{% static 'vendor/lenis/lenis.min.js' %}" defer></script>
+    <script src="{% static 'js/motion.js' %}" defer></script>
+  </head>
+  <body class="flex min-h-screen flex-col" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-raised focus:px-4 focus:py-2">{% translate "Skip to content" %}</a>
+
+    <div class="scroll-progress" data-scroll-progress aria-hidden="true"></div>
+    {% block ambient %}{% endblock %}
+    {% block header %}{% include "partials/header.html" %}{% endblock %}
+
+    {% if messages %}
+      <div class="container-page mt-4" role="status">
+        {% for message in messages %}{% if "cart-added" not in message.tags %}
+          <p class="card px-5 py-3 text-sm {% if message.level_tag == 'error' %}border-red-300 text-red-800{% endif %}">{{ message }}</p>
+        {% endif %}{% endfor %}
+      </div>
+    {% endif %}
+
+    {# Shown by site.js when a live update (htmx) fails, e.g. on a weak connection. #}
+    <div class="net-toast" role="alert" hidden data-net-toast data-offline="{% translate "We couldn't reach the website. Check your internet connection and try again." %}" data-server="{% translate "That didn't work. Please try again." %}">
+      <p data-net-text></p>
+      <div class="mt-3 flex gap-2">
+        <button type="button" class="btn-light px-4 py-2" data-net-retry>{% translate "Try again" %}</button>
+        <button type="button" class="btn-ghost-light px-4 py-2" data-net-close>{% translate "Dismiss" %}</button>
+      </div>
+    </div>
+
+    <main id="main" class="flex-1" tabindex="-1">
+      {% block main %}{% block content %}{% endblock %}{% endblock %}
+    </main>
+
+    {% block footer %}{% include "partials/footer.html" %}{% endblock %}
+  </body>
+</html>

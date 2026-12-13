@@ -1,0 +1,8 @@
+{% load i18n %}
+{% if products %}
+  <div class="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+    {% for product in products %}{% include "partials/product_card.html" %}{% endfor %}
+  </div>
+{% else %}
+  <p class="card-soft p-8 text-muted">{% translate "New pieces are on the way." %}</p>
+{% endif %}

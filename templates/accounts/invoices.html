@@ -1,0 +1,20 @@
+{% extends "accounts/base_account.html" %}
+{% load i18n core_tags %}
+{% block account_content %}
+<h1 class="heading-lg">{% translate "Invoices" %}</h1>
+{% if items %}
+  <ul class="mt-6 space-y-3">
+    {% for inv in items %}
+      <li>
+        <a href="{{ inv.get_absolute_url }}" class="card flex flex-wrap items-center justify-between gap-3 p-5 no-underline hover:border-accent">
+          <span><span class="font-semibold">{{ inv.reference }}</span><span class="block text-sm text-muted">{{ inv.business|tr:"name" }} · {{ inv.request.reference }}{% if inv.starts_at %} · {{ inv.starts_at|date:"j M Y"|digits }}{% endif %}</span></span>
+          <span class="text-right"><span class="font-semibold">{{ inv.total_paisa|bdt }}</span>{% if inv.status == "void" %}<span class="badge ml-2">{% translate "Cancelled" %}</span>{% endif %}</span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  {% translate "No invoices yet" as t %}{% translate "Invoices are issued when a booking is confirmed or an order is placed. You'll be able to view and print them here." as b %}
+  {% include "accounts/_empty_state.html" with empty_title=t empty_body=b %}
+{% endif %}
+{% endblock %}

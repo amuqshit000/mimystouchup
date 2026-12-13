@@ -1,0 +1,63 @@
+{% load i18n core_tags %}
+{# Quote and booking panel on the staff request page (beauty). #}
+<section id="booking" class="card scroll-mt-24 p-6" aria-labelledby="booking-panel-h">
+  <div class="flex flex-wrap items-baseline justify-between gap-2">
+    <h2 id="booking-panel-h" class="heading-md">{% if appointment %}{% translate "Booking" %}{% else %}{% translate "Quote" %}{% endif %}</h2>
+    {% if live_quote %}<span class="badge">{% blocktranslate with n=live_quote.revision|digits %}Version {{ n }}{% endblocktranslate %} · {% include "billing/_quote_status.html" with quote=live_quote staff_view=True %}</span>{% endif %}
+  </div>
+
+  {% if appointment %}
+    <p class="mt-3"><span class="badge">{{ appointment.get_status_display }}</span></p>
+    <p class="mt-3 text-lg">{{ appointment.starts_at|date:"l, j F Y"|digits }} · {{ appointment.starts_at|date:"H:i"|digits }}–{{ appointment.ends_at|date:"H:i"|digits }}</p>
+    <p class="text-sm text-muted">{% blocktranslate with a=appointment.reservation.during.lower|date:"H:i"|digits b=appointment.reservation.during.upper|date:"H:i"|digits %}Calendar reserved {{ a }}–{{ b }} including travel.{% endblocktranslate %}</p>
+    {% if invoice %}<p class="mt-3"><a href="{{ invoice.get_staff_url }}" class="btn-outline">{% translate "Invoice" %} {{ invoice.reference }}{% if invoice.status == "void" %} ({% translate "cancelled" %}){% endif %}</a>{% if invoice.status == "issued" %} <span class="ml-2 text-sm">{% if invoice.balance_due_paisa %}{% blocktranslate with due=invoice.balance_due_paisa|bdt %}{{ due }} still to receive{% endblocktranslate %} · <a href="{{ invoice.get_staff_url }}#receipts">{% translate "Record payment" %}</a>{% else %}{% translate "Paid in full." %}{% endif %}</span>{% endif %}</p>{% endif %}
+    {% if can_complete %}
+      <form method="post" action="{% url 'dashboard:booking_action' req.reference %}" class="mt-4">{% csrf_token %}<input type="hidden" name="action" value="complete"><button type="submit" class="btn-primary">{% translate "Mark as completed" %}</button></form>
+    {% endif %}
+    {% if can_cancel_booking %}
+      <details class="mt-4">
+        <summary class="cursor-pointer text-sm font-semibold">{% translate "Cancel this booking" %}</summary>
+        <form method="post" action="{% url 'dashboard:booking_action' req.reference %}" class="form-stack mt-3 space-y-3">
+          {% csrf_token %}<input type="hidden" name="action" value="cancel">
+          {% include "partials/field.html" with field=cancel_form.reason %}
+          <p class="text-xs text-muted">{% translate "The calendar time is freed, the invoice is marked cancelled and the customer is emailed once." %}</p>
+          <button type="submit" class="btn border border-red-300 text-red-800 hover:bg-red-50">{% translate "Cancel booking and notify the customer" %}</button>
+        </form>
+      </details>
+    {% endif %}
+  {% elif live_quote %}
+    <div class="mt-4">{% include "billing/_quote_terms.html" with quote=live_quote %}</div>
+    {% if live_quote.travel_before_minutes or live_quote.travel_after_minutes %}
+      <p class="mt-2 text-xs text-muted">{% blocktranslate with a=live_quote.travel_before_minutes|digits b=live_quote.travel_after_minutes|digits %}Travel buffer: {{ a }} min before, {{ b }} min after (staff only).{% endblocktranslate %}</p>
+    {% endif %}
+    {% if can_confirm %}
+      <div class="mt-5 border-t border-line pt-5">
+        {% if confirm_conflicts %}
+          <div id="conflict-note" class="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-900" role="alert">
+            <p class="font-semibold">{% translate "This time now overlaps your calendar:" %}</p>
+            <ul class="mt-2 list-disc pl-5">{% for c in confirm_conflicts %}<li>{% include "dashboard/_reservation_label.html" with r=c %}</li>{% endfor %}</ul>
+            <p class="mt-2">{% translate "Remove the block or send a revised quote with a new time." %}</p>
+          </div>
+        {% else %}
+          <p class="text-sm">{% translate "The customer accepted this quote. Confirming reserves the time on your calendar, issues the invoice and emails the customer." %}</p>
+        {% endif %}
+        <form method="post" action="{% url 'dashboard:booking_action' req.reference %}" class="mt-3">{% csrf_token %}<input type="hidden" name="action" value="confirm"><button type="submit" class="btn-primary" {% if confirm_conflicts %}aria-describedby="conflict-note"{% endif %}>{% translate "Confirm booking" %}</button></form>
+      </div>
+    {% endif %}
+  {% else %}
+    <p class="mt-3 text-sm text-muted">{% translate "No quote sent yet. Review the timing, location and travel, then send a quote with the final price." %}</p>
+  {% endif %}
+
+  {% if can_quote %}
+    <p class="mt-5"><a href="{% url 'dashboard:quote_form' req.reference %}" class="{% if live_quote %}btn-outline{% else %}btn-primary{% endif %}">{% if quotes %}{% translate "Send a revised quote" %}{% else %}{% translate "Send a quote" %}{% endif %}</a></p>
+  {% endif %}
+
+  {% if quotes|length > 1 or quotes and not live_quote %}
+    <details class="mt-5 text-sm">
+      <summary class="cursor-pointer font-semibold">{% translate "All quote versions" %}</summary>
+      <ul class="mt-2 space-y-1">
+        {% for q in quotes %}<li>{% blocktranslate with n=q.revision|digits %}Version {{ n }}{% endblocktranslate %} · {{ q.total_paisa|bdt }} · {% include "billing/_quote_status.html" with quote=q staff_view=True %} · <span class="text-muted">{{ q.created_at|date:"j M, H:i"|digits }}</span></li>{% endfor %}
+      </ul>
+    </details>
+  {% endif %}
+</section>

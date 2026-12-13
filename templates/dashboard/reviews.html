@@ -1,0 +1,58 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load i18n core_tags %}
+{% block title %}{% translate "Reviews" %} · {% translate "Dashboard" %}{% endblock %}
+
+{% block dashboard_content %}
+<h1 class="heading-lg">{% translate "Reviews" %}</h1>
+<p class="mt-2 text-sm text-muted">{% translate "Customers can review a booking or order once it is completed. Nothing appears on the website until you publish it, and an edited review comes back here first." %}</p>
+
+<dl class="mt-6 grid gap-4 sm:grid-cols-2">
+  {% for name, s in summaries %}
+    <div class="card p-5">
+      <dt class="text-sm text-muted">{{ name }}</dt>
+      <dd class="mt-2">{% if s.count %}<span class="font-display text-3xl">{{ s.average|digits }}</span> <span class="text-sm text-muted">/ {{ 5|digits }} · {% blocktranslate with shown=s.count|digits count n=s.count %}{{ shown }} published review{% plural %}{{ shown }} published reviews{% endblocktranslate %}</span>{% else %}<span class="text-sm text-muted">{% translate "No published reviews yet." %}</span>{% endif %}</dd>
+    </div>
+  {% endfor %}
+</dl>
+
+<div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+  <nav aria-label="{% translate 'Filter reviews' %}"><ul class="flex flex-wrap gap-2">
+    {% for key, label in filters %}<li><a href="?show={{ key }}{% if brand %}&amp;brand={{ brand }}{% endif %}" class="badge {% if show == key %}bg-accent text-accent-ink{% endif %}" {% if show == key %}aria-current="page"{% endif %}>{{ label }}{% if key == "pending" and pending_reviews %} ({{ pending_reviews|digits }}){% endif %}</a></li>{% endfor %}
+  </ul></nav>
+  <nav aria-label="{% translate 'Business' %}"><ul class="flex flex-wrap gap-2 text-sm">
+    <li><a href="?show={{ show }}" class="badge {% if not brand %}bg-surface-2{% endif %}" {% if not brand %}aria-current="page"{% endif %}>{% translate "Both" %}</a></li>
+    <li><a href="?show={{ show }}&amp;brand=touchup" class="badge {% if brand == 'touchup' %}bg-surface-2{% endif %}" {% if brand == 'touchup' %}aria-current="page"{% endif %}>{% translate "Mimy's Touchup" %}</a></li>
+    <li><a href="?show={{ show }}&amp;brand=ferry" class="badge {% if brand == 'ferry' %}bg-surface-2{% endif %}" {% if brand == 'ferry' %}aria-current="page"{% endif %}>Ferry</a></li>
+  </ul></nav>
+</div>
+
+{% if reviews %}
+  <ul class="mt-6 space-y-4">
+    {% for r in reviews %}
+      <li class="card p-5 text-sm">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <p>{% include "reviews/_stars.html" with rating=r.rating %} <span class="ml-2 font-semibold">{{ r.customer.get_full_name }}</span> <span class="text-muted">({% if r.display_name %}{% blocktranslate with name=r.display_name %}shown as “{{ name }}”{% endblocktranslate %}{% else %}{% translate "shown as “Customer”" %}{% endif %})</span></p>
+          <p class="text-xs text-muted"><span class="badge">{{ r.get_status_display }}</span> {{ r.business|tr:"name" }} · <a href="{% url 'dashboard:request_detail' r.request.reference %}">{{ r.request.reference }}</a> · <time datetime="{{ r.updated_at|date:'c' }}">{{ r.updated_at|date:"j M Y"|digits }}</time>{% if r.revision > 1 %} · {% translate "edited" %}{% endif %}</p>
+        </div>
+        <p class="mt-3 whitespace-pre-line" lang="{{ r.language }}">{{ r.body }}</p>
+        {% if r.reply %}<p class="mt-3 border-l-2 border-accent pl-3 text-muted"><span class="font-semibold">{% translate "Your reply" %}:</span> {{ r.reply }}</p>{% endif %}
+        {% if r.staff_note %}<p class="mt-2 text-xs text-muted">{% translate "Private note" %}: {{ r.staff_note }}</p>{% endif %}
+        <details class="mt-4" {% if r.status == "pending" %}open{% endif %}>
+          <summary class="cursor-pointer text-sm font-semibold">{% if r.status == "pending" %}{% translate "Decide" %}{% else %}{% translate "Change" %}{% endif %}<span class="sr-only"> {{ r.request.reference }}</span></summary>
+          <form method="post" action="{% url 'dashboard:review_action' r.pk %}" class="form-stack mt-3 space-y-3">
+            {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <div><label for="reply-{{ r.pk }}">{% translate "Public reply" %} <span class="font-normal text-muted">({% translate "optional" %})</span></label><textarea id="reply-{{ r.pk }}" name="reply" rows="2" maxlength="600">{{ r.reply }}</textarea></div>
+            <div><label for="note-{{ r.pk }}">{% translate "Private note" %} <span class="font-normal text-muted">({% translate "optional" %})</span></label><input id="note-{{ r.pk }}" name="note" maxlength="300" value="{{ r.staff_note }}"></div>
+            <div class="flex flex-wrap gap-2">
+              <button type="submit" name="action" value="publish" class="btn-primary text-sm">{% if r.status == "published" %}{% translate "Save and keep published" %}{% else %}{% translate "Publish" %}{% endif %}</button>
+              <button type="submit" name="action" value="reject" class="btn-outline text-sm">{% if r.status == "published" %}{% translate "Unpublish" %}{% else %}{% translate "Don't publish" %}{% endif %}</button>
+            </div>
+          </form>
+        </details>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="card mt-6 p-6 text-sm text-muted">{% translate "No reviews here." %}</p>
+{% endif %}
+{% endblock %}

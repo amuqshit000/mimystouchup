@@ -1,0 +1,5 @@
+{% load i18n %}{# Header sign-in for everyone. The staff dashboard link lives in the footer. #}{% if user.is_authenticated %}
+  <a href="{% if unread_messages and not user.is_business_staff %}{% url 'account:messages' %}{% else %}{% url 'account:overview' %}{% endif %}" class="btn-quiet hidden lg:inline-flex">{% translate "My account" %}{% if not user.is_business_staff %}{% include "partials/unread_badge.html" %}{% endif %}</a>
+{% else %}
+  <a href="{% url 'account_login' %}?next={{ request.get_full_path|urlencode }}" class="btn-quiet hidden lg:inline-flex">{% translate "Sign in" %}</a>
+{% endif %}

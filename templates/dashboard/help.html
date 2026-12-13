@@ -1,0 +1,122 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load i18n %}
+{% block title %}{% translate "Help" %} · {% translate "Dashboard" %}{% endblock %}
+
+{% block dashboard_content %}
+<h1 class="heading-lg">Staff guide</h1>
+<p class="mt-2 text-muted">How to run both businesses from this dashboard. Each section says where to click and what the website does for you.</p>
+
+<nav class="card mt-6 p-5 text-sm" aria-labelledby="toc-h">
+  <h2 id="toc-h" class="font-semibold">On this page</h2>
+  <ol class="mt-2 grid list-decimal gap-1 pl-5 sm:grid-cols-2">
+    <li><a href="#daily">Every day</a></li>
+    <li><a href="#chat">Inbox, chat and the assistant</a></li>
+    <li><a href="#beauty">Beauty bookings</a></li>
+    <li><a href="#ferry">Ferry orders</a></li>
+    <li><a href="#payments">Payments and delivery</a></li>
+    <li><a href="#reviews">Reviews</a></li>
+    <li><a href="#codes">Discount codes</a></li>
+    <li><a href="#money">Expenses and reports</a></li>
+    <li><a href="#content">Services, portfolio and products</a></li>
+    <li><a href="#problems">When something goes wrong</a></li>
+  </ol>
+</nav>
+
+<div class="mt-8 max-w-3xl space-y-10 text-sm leading-relaxed">
+<section id="daily" aria-labelledby="daily-h">
+  <h2 id="daily-h" class="heading-md">1. Every day</h2>
+  <ul class="mt-3 list-disc space-y-1 pl-5">
+    <li><strong>Inbox</strong>: answer chats marked <em>needs a person</em> first, then other unread chats. The number next to Inbox counts unread messages.</li>
+    <li><strong>Payments</strong>: check each bKash transaction ID against your bKash account, then verify or reject it. Nothing is made, packed or sent until you do.</li>
+    <li><strong>Reviews</strong>: publish or decline new reviews (the number shows how many are waiting).</li>
+    <li><strong>Calendar</strong>: look at the next few days, and block any time you're not available.</li>
+  </ul>
+  <p class="mt-3">You also get an email for new requests, accepted quotes, payments to check, chats handed to you and new reviews. Emails never contain the customer's messages; open the dashboard to read them.</p>
+</section>
+
+<section id="chat" aria-labelledby="chat-h">
+  <h2 id="chat-h" class="heading-md">2. Inbox, chat and the assistant</h2>
+  <ul class="mt-3 list-disc space-y-1 pl-5">
+    <li>Every enquiry and order has its own private chat. Open it from the <a href="{% url 'dashboard:inbox' %}">Inbox</a>; filter by business at the top.</li>
+    <li><strong>Take over</strong> a chat to stop automatic replies while you handle it. <strong>Release</strong> it when you're done.</li>
+    <li>If the automatic assistant is switched on, it answers simple questions from your published services, prices and policies, labelled “Automatic reply”. It hands the chat to you (and emails you once) when a customer asks for you, bargains, mentions a payment, complains, cancels, asks about dates, or whenever it isn't sure. After you write in a chat it stays quiet for 12 hours.</li>
+    <li>The <a href="{% url 'dashboard:assistant' %}">Assistant</a> page lets you try a question and shows why chats were handed to you.</li>
+    <li>Photos customers send stay hidden until they pass the check. Anything unclear waits in <a href="{% url 'dashboard:moderation' %}">Photo review</a> for you to approve or reject.</li>
+  </ul>
+</section>
+
+<section id="beauty" aria-labelledby="beauty-h">
+  <h2 id="beauty-h" class="heading-md">3. Beauty bookings</h2>
+  <ol class="mt-3 list-decimal space-y-1 pl-5">
+    <li>A customer sends an enquiry (date, time, services, studio or venue). It arrives in the Inbox as <em>Received</em>.</li>
+    <li>Chat if anything is unclear, then click <strong>Send a quote</strong> on the request: services, start and end time, travel time before and after, travel fee, discount, and how long the quote is valid. Sending a new version replaces the old one.</li>
+    <li>The customer accepts the quote on the website (or asks for changes). You see <em>Quote accepted</em>.</li>
+    <li>Click <strong>Confirm booking</strong>. The time (with travel) is reserved on your calendar, the invoice is issued and the customer is emailed. If the time clashes with another booking or a block, the website stops you; send a new quote with another time.</li>
+    <li>After the event, click <strong>Mark as completed</strong>. The customer can then leave a review.</li>
+    <li>When you're paid, open the booking's invoice and <strong>Record payment</strong> (amount, cash/bKash/bank, date). This is what counts in the reports. If you record something by mistake, void it with a reason.</li>
+  </ol>
+  <p class="mt-3">To cancel a confirmed booking, use <strong>Cancel booking</strong> on the request: the calendar time is freed, the invoice is marked cancelled and the customer is emailed once.</p>
+</section>
+
+<section id="ferry" aria-labelledby="ferry-h">
+  <h2 id="ferry-h" class="heading-md">4. Ferry orders</h2>
+  <ul class="mt-3 list-disc space-y-1 pl-5">
+    <li><strong>Website checkout</strong> (ready-made items with fixed prices): the customer places the order and gets an invoice straight away. It appears in <a href="{% url 'dashboard:orders' %}">Orders</a> waiting for payment. Checkout can be switched off per business in the system admin (Businesses → Ferry → “Website checkout on”).</li>
+    <li><strong>Made to measure or a starting price</strong>: the customer asks for a quote with measurements and photos. Send a Ferry quote with items, delivery fee, discount, payment method (bKash or cash on delivery with a 25–50% advance), lead time and expiry. Accepting it places the order.</li>
+    <li><strong>Changes after ordering</strong>: send a new quote on the order. The old terms stay until the customer accepts; then an amended invoice replaces the old one.</li>
+    <li><strong>Cancel</strong> an order before dispatch from its page. The invoice is cancelled and, if the customer had paid, record the refund (see below).</li>
+    <li>Customers who share their cart on WhatsApp or Messenger get a reference (FR-…). Use it to find their request here.</li>
+  </ul>
+</section>
+
+<section id="payments" aria-labelledby="payments-h">
+  <h2 id="payments-h" class="heading-md">5. Payments and delivery</h2>
+  <ul class="mt-3 list-disc space-y-1 pl-5">
+    <li>Customers send the bKash <strong>transaction ID</strong> (never a PIN or code). On <a href="{% url 'dashboard:payments' %}">Payments</a>, check it in your bKash account: <strong>Verify</strong> if the money arrived, <strong>Reject</strong> with a reason if not (the customer can correct it). The same transaction ID can never be counted twice.</li>
+    <li>Once the required payment is verified, move the order through <strong>Being made</strong> (made to measure) or <strong>Packed</strong>, then <strong>Dispatched</strong> (enter the courier and tracking number; the customer is emailed), then <strong>Delivered</strong>.</li>
+    <li><strong>Cash on delivery</strong>: when the courier pays you, record the cash on the order, then reconcile it on the Payments page. The order is completed when it is delivered and paid in full.</li>
+    <li><strong>Refunds</strong>: record what you sent back (up to what was received). The money itself is sent outside the website.</li>
+  </ul>
+</section>
+
+<section id="reviews" aria-labelledby="reviews-h">
+  <h2 id="reviews-h" class="heading-md">6. Reviews</h2>
+  <p class="mt-3">Customers can review a booking or order once it is completed. On <a href="{% url 'dashboard:reviews' %}">Reviews</a>, <strong>Publish</strong> it (optionally with a public reply) or <strong>Don't publish</strong> (add a private note for yourself). Published reviews appear on the home page (Mimy's Touchup) or the Ferry page with first name and surname initial only. If a customer edits a review, it comes back here before it shows again.</p>
+</section>
+
+<section id="codes" aria-labelledby="codes-h">
+  <h2 id="codes-h" class="heading-md">7. Discount codes</h2>
+  <p class="mt-3">On <a href="{% url 'dashboard:promotions' %}">Discount codes</a>, create a code (e.g. EID10): a percentage (with an optional maximum saving) or a fixed amount, a minimum item total, who can use it (everyone, first order only, or listed customers), start and end dates, total uses and uses per customer. Codes work at Ferry checkout and come off the item price, never delivery. Switch a code off with “Active”. A cancelled order gives its use back. For beauty bookings and custom quotes, put the discount in the quote instead.</p>
+</section>
+
+<section id="money" aria-labelledby="money-h">
+  <h2 id="money-h" class="heading-md">8. Expenses and reports</h2>
+  <ul class="mt-3 list-disc space-y-1 pl-5">
+    <li><a href="{% url 'dashboard:expenses' %}">Expenses</a>: add what each business spends (date, category, amount, how you paid, and optionally the booking or order reference). Download a month as CSV for your records.</li>
+    <li><a href="{% url 'dashboard:reports' %}">Reports</a>: for this month, last month, this year or any dates, per business:
+      <ul class="mt-1 list-disc pl-5">
+        <li><strong>Invoiced</strong>: current invoices issued in the period (cancelled ones drop out).</li>
+        <li><strong>Money received</strong>: verified Ferry payments and beauty payments you recorded.</li>
+        <li><strong>Net cash</strong>: money received minus refunds and expenses.</li>
+        <li><strong>Still to come in</strong>: cash on delivery to collect, courier cash to reconcile, and other balances due, shown separately because it isn't money yet.</li>
+      </ul>
+    </li>
+  </ul>
+</section>
+
+<section id="content" aria-labelledby="content-h">
+  <h2 id="content-h" class="heading-md">9. Services, portfolio and products</h2>
+  <p class="mt-3">These are edited in the <a href="{% url 'admin:index' %}">system admin</a>: <a href="{% url 'admin:beauty_service_changelist' %}">services and prices</a>, <a href="{% url 'admin:beauty_galleryitem_changelist' %}">portfolio photos</a>, <a href="{% url 'admin:ferry_product_changelist' %}">Ferry products</a> (options, sizes, measurements and photos), delivery areas and travel areas, and the business details (contact numbers, address, policies, checkout and cash-on-delivery advance). Only published or listed items appear on the website. The owner manages staff accounts on the Roles page.</p>
+</section>
+
+<section id="problems" aria-labelledby="problems-h">
+  <h2 id="problems-h" class="heading-md">10. When something goes wrong</h2>
+  <ul class="mt-3 list-disc space-y-1 pl-5">
+    <li>If a customer sees an error page, it shows a reference. Pass it on to whoever looks after the server: it matches a line in the server log, and errors are emailed to the owner automatically.</li>
+    <li>If emails, photo checks or automatic replies stop happening, the background worker has probably stopped. The address <code>/healthz/worker/</code> says “late” when work is waiting too long.</li>
+    <li>Every change to prices, confirmations, payments, refunds, roles, reviews, codes and expenses is kept in the audit log (system admin → Audit events).</li>
+    <li>The database and uploaded photos are backed up nightly on the server; see the technical guide (deploy/README.md) to restore one.</li>
+  </ul>
+</section>
+</div>
+{% endblock %}

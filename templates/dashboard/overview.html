@@ -1,0 +1,27 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load i18n core_tags %}
+
+{% block dashboard_content %}
+<h1 class="heading-lg">{% translate "Overview" %}</h1>
+<p class="mt-2 text-muted">{% translate "Both businesses at a glance." %}</p>
+
+<dl class="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+  {% for label, value in stats %}
+    <div class="card p-5">
+      <dt class="text-sm text-muted">{{ label }}</dt>
+      <dd class="mt-2 font-display text-4xl">{{ value|digits }}</dd>
+    </div>
+  {% endfor %}
+</dl>
+
+<h2 class="heading-md mt-12">{% translate "Website content" %}</h2>
+<p class="mt-2 text-sm text-muted">{% url 'dashboard:help' as help_url %}{% blocktranslate %}Services, portfolio photos and Ferry products are edited in the system admin. The <a href="{{ help_url }}">Help</a> page explains each part of the dashboard.{% endblocktranslate %}</p>
+<ul class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+  {% for key, value in sections.items %}
+    <li class="card flex items-center justify-between gap-3 p-4">
+      <a href="{% url 'dashboard:section' key %}" class="font-semibold no-underline hover:text-accent">{{ value.0 }}</a>
+      <span class="badge">{{ value.1 }}</span>
+    </li>
+  {% endfor %}
+</ul>
+{% endblock %}

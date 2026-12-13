@@ -1,0 +1,64 @@
+{% load i18n core_tags %}
+{# A placed Ferry order: status, payment plan, delivery and invoice. Expects: order, req; staff_view optional. #}
+<section id="order" class="card scroll-mt-24 p-6" aria-labelledby="order-h">
+  <div class="flex flex-wrap items-baseline justify-between gap-2">
+    <h2 id="order-h" class="heading-md">{% if staff_view %}{% translate "Order" %}{% else %}{% translate "Your order" %}{% endif %}</h2>
+    <span class="text-sm text-muted">{% blocktranslate with day=order.placed_at|date:"j F Y"|digits %}Placed {{ day }}{% endblocktranslate %}</span>
+  </div>
+  <ul class="mt-3 flex flex-wrap gap-2" aria-label="{% translate 'Order status' %}">
+    <li><span class="badge">{{ order.get_status_display }}</span></li>
+    {% if not order.is_cancelled %}
+      <li><span class="badge {% if order.payment_status == 'awaiting' %}bg-highlight/15 text-highlight{% endif %}">{{ order.get_payment_status_display }}</span></li>
+      <li><span class="badge">{{ order.get_fulfilment_status_display }}</span></li>
+    {% endif %}
+  </ul>
+
+  {% if order.is_cancelled %}
+    <p class="mt-4 rounded-sm bg-surface-2 p-4 text-sm">{% blocktranslate with day=order.cancelled_at|date:"j F Y"|digits %}This order was cancelled on {{ day }}.{% endblocktranslate %}{% if order.cancel_reason %}<br>{{ order.cancel_reason }}{% endif %}</p>
+  {% endif %}
+
+  <table class="mt-4 w-full text-left text-sm">
+    <caption class="sr-only">{% translate "Ordered items" %}</caption>
+    <thead class="text-muted"><tr><th scope="col" class="py-2 font-normal">{% translate "Item" %}</th><th scope="col" class="py-2 text-right font-normal">{% translate "Qty" %}</th><th scope="col" class="py-2 text-right font-normal">{% translate "Amount" %}</th></tr></thead>
+    <tbody>
+      {% for line in order.lines.all %}
+        <tr class="border-t border-line align-top"><td class="py-2 pr-2">{{ line|tr:"description" }}{% if line|tr:"options" %}<span class="block text-xs text-muted">{{ line|tr:"options" }}</span>{% endif %}</td><td class="py-2 text-right">{{ line.quantity|digits }}</td><td class="py-2 text-right whitespace-nowrap">{{ line.amount_paisa|bdt }}</td></tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      {% if order.discount_paisa %}<tr class="border-t border-line"><th scope="row" colspan="2" class="py-2 font-normal text-muted">{% translate "Discount" %}</th><td class="py-2 text-right whitespace-nowrap">−{{ order.discount_paisa|bdt }}</td></tr>{% endif %}
+      <tr class="border-t border-line"><th scope="row" colspan="2" class="py-2 font-normal text-muted">{% translate "Delivery" %}{% if order.delivery_area_en %} ({{ order|tr:"delivery_area" }}){% endif %}</th><td class="py-2 text-right whitespace-nowrap">{{ order.delivery_fee_paisa|bdt }}</td></tr>
+      <tr class="border-t-2 border-ink/20"><th scope="row" colspan="2" class="py-2 font-semibold">{% translate "Total" %}</th><td class="py-2 text-right font-semibold whitespace-nowrap">{{ order.total_paisa|bdt }}</td></tr>
+    </tfoot>
+  </table>
+
+  {% if not order.is_cancelled %}
+    <div class="mt-5 rounded-sm border border-line p-4">
+      <p class="text-sm font-semibold">{% if order.payment_method == "cod" %}{% translate "Payment: cash on delivery" %}{% else %}{% translate "Payment: bKash" %}{% endif %}</p>
+      <div class="mt-2">{% include "ferry/_payment_plan.html" with plan=order method=order.payment_method %}</div>
+      <dl class="mt-3 grid grid-cols-2 gap-y-1 border-t border-line pt-3 text-sm">
+        <dt class="text-muted">{% translate "Paid (verified)" %}</dt><dd class="text-right">{{ order.verified_paisa|bdt }}</dd>
+        <dt class="font-semibold">{% translate "Still to pay" %}</dt><dd class="text-right font-semibold">{{ order.outstanding_paisa|bdt }}</dd>
+      </dl>
+    </div>
+  {% endif %}
+
+  {% if order.carrier %}
+    <div class="mt-5 rounded-sm bg-surface-2 p-4 text-sm">
+      <p class="font-semibold">{% translate "Delivery" %}: {{ order.get_fulfilment_status_display }}</p>
+      <p class="mt-1">{% blocktranslate with carrier=order.carrier %}Sent with {{ carrier }}{% endblocktranslate %}{% if order.dispatched_at %} · <time datetime="{{ order.dispatched_at|date:'c' }}">{{ order.dispatched_at|date:"j F Y"|digits }}</time>{% endif %}</p>
+      {% if order.tracking_number %}<p class="mt-1">{% translate "Tracking number" %}: <strong>{{ order.tracking_number }}</strong>{% if order.tracking_url %} · <a href="{{ order.tracking_url }}" target="_blank" rel="noopener noreferrer">{% translate "Track the parcel" %}<span class="sr-only"> ({% translate "opens in a new tab" %})</span></a>{% endif %}</p>{% endif %}
+    </div>
+  {% endif %}
+
+  {% if staff_view %}{% include "dashboard/_order_payments.html" %}{% else %}{% include "ferry/_customer_payments.html" %}{% endif %}
+
+  <dl class="mt-5 grid gap-4 text-sm sm:grid-cols-2">
+    <div><dt class="font-semibold">{% translate "Deliver to" %}</dt>
+      <dd class="mt-1"><address class="not-italic">{{ order.recipient_name }}<br>{{ order.recipient_phone }}<br>{{ order.address|linebreaksbr }}<br>{{ order.district }}</address>{% if order.delivery_notes %}<span class="text-muted">{{ order.delivery_notes }}</span>{% endif %}</dd></div>
+    <div>
+      {% if order.lead_time %}<dt class="font-semibold">{% translate "Ready in" %}</dt><dd class="mt-1 text-muted">{{ order.lead_time }}</dd>{% endif %}
+      {% if order_invoice %}<dt class="mt-3 font-semibold">{% translate "Invoice" %}</dt><dd class="mt-1"><a href="{% if staff_view %}{{ order_invoice.get_staff_url }}{% else %}{{ order_invoice.get_absolute_url }}{% endif %}">{{ order_invoice.reference }}</a>{% if order_invoice.amends_id %} <span class="text-muted">({% translate "amended" %})</span>{% endif %}</dd>{% endif %}
+    </div>
+  </dl>
+</section>

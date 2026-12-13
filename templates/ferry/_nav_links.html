@@ -1,0 +1,7 @@
+{% load i18n core_tags %}
+<li><a class="nav-link block" href="{% url 'ferry:landing' %}#shop" {% nav_current 'ferry:landing' %}>{% translate "Shop" %}</a></li>
+<li><a class="nav-link block" href="{% url 'ferry:landing' %}?category=saree#shop">{% translate "Sarees" %}</a></li>
+<li><a class="nav-link block" href="{% url 'ferry:landing' %}?category=kurti#shop">{% translate "Kurtis" %}</a></li>
+<li><a class="nav-link block" href="{% url 'ferry:landing' %}?category=outfit#shop">{% translate "Outfits" %}</a></li>
+<li><a class="nav-link block" href="{% url 'ferry:landing' %}#made-to-measure">{% translate "Made to measure" %}</a></li>
+<li><a class="nav-link block" href="{% url 'ferry:policies' %}" {% nav_current 'ferry:policies' %}>{% translate "Policies" %}</a></li>

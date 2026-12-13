@@ -1,0 +1,112 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load i18n core_tags %}
+{% block title %}{% translate "Reports" %} · {% translate "Dashboard" %}{% endblock %}
+
+{% block dashboard_content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <h1 class="heading-lg">{% translate "Reports" %}</h1>
+  <a href="?{{ csv_query }}" class="btn-outline text-sm">{% translate "Download CSV" %}</a>
+</div>
+<p class="mt-2 text-sm text-muted">{% blocktranslate with start=period.start|date:"j M Y"|digits end=period.end|date:"j M Y"|digits %}{{ start }} to {{ end }}, Bangladesh time.{% endblocktranslate %}</p>
+
+<form method="get" class="card form-stack mt-6 flex flex-wrap items-end gap-4 p-4" aria-label="{% translate 'Choose the period' %}">
+  <div><label for="id_period">{% translate "Period" %}</label>
+    <select id="id_period" name="period">{% for value, label in form.fields.period.choices %}<option value="{{ value }}" {% if form.period.value == value or not form.period.value and value == "this_month" %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <div><label for="{{ form.start.id_for_label }}">{{ form.start.label }}</label>{{ form.start }}</div>
+  <div><label for="{{ form.end.id_for_label }}">{{ form.end.label }}</label>{{ form.end }}</div>
+  <div><label for="id_brand">{% translate "Business" %}</label>
+    <select id="id_brand" name="brand">{% for value, label in form.fields.brand.choices %}<option value="{{ value }}" {% if brand == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <button type="submit" class="btn-primary">{% translate "Show" %}</button>
+  <p class="w-full text-xs text-muted">{% translate "The dates are used when “Choose dates” is selected." %}</p>
+</form>
+
+{% if brands|length > 1 %}
+<section class="mt-8" aria-labelledby="both-h">
+  <h2 id="both-h" class="heading-md">{% translate "Both businesses" %}</h2>
+  <dl class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="card p-5"><dt class="text-sm text-muted">{% translate "Invoiced" %}</dt><dd class="mt-2 font-display text-3xl">{{ total.invoiced|bdt }}</dd></div>
+    <div class="card p-5"><dt class="text-sm text-muted">{% translate "Money received" %}</dt><dd class="mt-2 font-display text-3xl">{{ total.received|bdt }}</dd></div>
+    <div class="card p-5"><dt class="text-sm text-muted">{% translate "Expenses and refunds" %}</dt><dd class="mt-2 font-display text-3xl">{{ total.expenses|add:total.refunds|bdt }}</dd></div>
+    <div class="card p-5"><dt class="text-sm text-muted">{% translate "Net cash" %}</dt><dd class="mt-2 font-display text-3xl {% if total.net_cash < 0 %}text-red-800{% endif %}">{{ total.net_cash|bdt }}</dd></div>
+  </dl>
+  <p class="mt-3 text-sm text-muted">{% blocktranslate with amount=total_outstanding.total|bdt %}Still to come in (not counted above): {{ amount }}.{% endblocktranslate %}</p>
+</section>
+{% endif %}
+
+{% for row in brands %}
+{% with f=row.figures o=row.outstanding %}
+<section class="mt-10" aria-labelledby="brand-{{ row.business.slug }}">
+  <h2 id="brand-{{ row.business.slug }}" class="heading-md">{{ row.business|tr:"name" }}</h2>
+  <div class="mt-4 grid gap-6 lg:grid-cols-2">
+    <div class="card p-5">
+      <h3 class="font-semibold">{% translate "In this period" %}</h3>
+      <dl class="mt-3 space-y-2 text-sm">
+        <div class="flex justify-between gap-3"><dt>{% blocktranslate with n=f.invoice_count|digits count c=f.invoice_count %}Invoiced ({{ n }} invoice){% plural %}Invoiced ({{ n }} invoices){% endblocktranslate %}</dt><dd class="whitespace-nowrap">{{ f.invoiced|bdt }}</dd></div>
+        {% if f.discounts %}<div class="flex justify-between gap-3 text-muted"><dt>{% translate "of which discounts given" %}</dt><dd class="whitespace-nowrap">{{ f.discounts|bdt }}</dd></div>{% endif %}
+        <div class="flex justify-between gap-3 border-t border-line pt-2"><dt>{% translate "Received by bKash" %}</dt><dd class="whitespace-nowrap">{{ f.received_bkash|bdt }}</dd></div>
+        <div class="flex justify-between gap-3"><dt>{% translate "Received in cash" %}</dt><dd class="whitespace-nowrap">{{ f.received_cash|bdt }}</dd></div>
+        {% if f.received_bank %}<div class="flex justify-between gap-3"><dt>{% translate "Received by bank or card" %}</dt><dd class="whitespace-nowrap">{{ f.received_bank|bdt }}</dd></div>{% endif %}
+        <div class="flex justify-between gap-3 font-semibold"><dt>{% translate "Money received" %}</dt><dd class="whitespace-nowrap">{{ f.received|bdt }}</dd></div>
+        {% if f.refunds %}<div class="flex justify-between gap-3"><dt>{% translate "Refunds paid" %}</dt><dd class="whitespace-nowrap">−{{ f.refunds|bdt }}</dd></div>{% endif %}
+        <div class="flex justify-between gap-3"><dt>{% translate "Expenses" %}</dt><dd class="whitespace-nowrap">−{{ f.expenses|bdt }}</dd></div>
+        <div class="flex justify-between gap-3 border-t border-line pt-2 text-base font-semibold"><dt>{% translate "Net cash" %}</dt><dd class="whitespace-nowrap {% if f.net_cash < 0 %}text-red-800{% endif %}">{{ f.net_cash|bdt }}</dd></div>
+      </dl>
+      {% if row.business.slug == "touchup" %}<p class="mt-3 text-xs text-muted">{% translate "Beauty money counts once you record it on the booking's invoice." %}</p>{% else %}<p class="mt-3 text-xs text-muted">{% translate "Ferry money counts once you verify the bKash payment or reconcile the courier's cash." %}</p>{% endif %}
+    </div>
+    <div class="space-y-6">
+      <div class="card p-5">
+        <h3 class="font-semibold">{% translate "Still to come in, as of now" %}</h3>
+        <dl class="mt-3 space-y-2 text-sm">
+          {% if row.business.slug == "ferry" %}
+            <div class="flex justify-between gap-3"><dt>{% translate "Cash on delivery to collect" %}</dt><dd class="whitespace-nowrap">{{ o.cod_to_collect|bdt }}</dd></div>
+            <div class="flex justify-between gap-3"><dt>{% translate "Courier cash to reconcile" %}</dt><dd class="whitespace-nowrap">{{ o.cash_to_reconcile|bdt }}</dd></div>
+            <div class="flex justify-between gap-3"><dt>{% translate "bKash payments still due" %}</dt><dd class="whitespace-nowrap">{{ o.other_due|bdt }}</dd></div>
+            {% if o.payments_to_check %}<div class="flex justify-between gap-3 text-muted"><dt><a href="{% url 'dashboard:payments' %}">{% translate "of which sent, waiting for you to check" %}</a></dt><dd class="whitespace-nowrap">{{ o.payments_to_check|bdt }}</dd></div>{% endif %}
+          {% else %}
+            <div class="flex justify-between gap-3"><dt>{% translate "Balances due on booking invoices" %}</dt><dd class="whitespace-nowrap">{{ o.other_due|bdt }}</dd></div>
+          {% endif %}
+        </dl>
+      </div>
+      {% if row.categories %}
+        <div class="card p-5">
+          <h3 class="font-semibold">{% translate "Expenses by category" %}</h3>
+          <dl class="mt-3 space-y-2 text-sm">{% for label, amount in row.categories %}<div class="flex justify-between gap-3"><dt>{{ label }}</dt><dd class="whitespace-nowrap">{{ amount|bdt }}</dd></div>{% endfor %}</dl>
+        </div>
+      {% endif %}
+      {% with r=row.activity.reviews %}{% if r.count %}<p class="text-sm text-muted">{% blocktranslate with avg=r.average|digits n=r.count|digits count c=r.count %}{{ n }} review published, average {{ avg }} / 5.{% plural %}{{ n }} reviews published, average {{ avg }} / 5.{% endblocktranslate %}</p>{% endif %}{% endwith %}
+    </div>
+  </div>
+
+  {% if row.monthly|length > 1 %}
+    <div class="mt-6 overflow-x-auto">
+      <table class="w-full min-w-[40rem] text-left text-sm">
+        <caption class="text-left font-semibold">{% translate "Month by month" %}</caption>
+        <thead class="text-muted"><tr>
+          <th scope="col" class="py-2 font-normal">{% translate "Month" %}</th>
+          <th scope="col" class="py-2 text-right font-normal">{% translate "Invoiced" %}</th>
+          <th scope="col" class="py-2 text-right font-normal">{% translate "Received" %}</th>
+          <th scope="col" class="py-2 text-right font-normal">{% translate "Refunds" %}</th>
+          <th scope="col" class="py-2 text-right font-normal">{% translate "Expenses" %}</th>
+          <th scope="col" class="py-2 text-right font-normal">{% translate "Net cash" %}</th>
+        </tr></thead>
+        <tbody>
+          {% for month, m in row.monthly %}
+            <tr class="border-t border-line">
+              <th scope="row" class="py-2 font-normal">{{ month|date:"M Y"|digits }}</th>
+              <td class="py-2 text-right whitespace-nowrap">{{ m.invoiced|bdt }}</td>
+              <td class="py-2 text-right whitespace-nowrap">{{ m.received|bdt }}</td>
+              <td class="py-2 text-right whitespace-nowrap">{{ m.refunds|bdt }}</td>
+              <td class="py-2 text-right whitespace-nowrap">{{ m.expenses|bdt }}</td>
+              <td class="py-2 text-right whitespace-nowrap {% if m.net_cash < 0 %}text-red-800{% endif %}">{{ m.net_cash|bdt }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</section>
+{% endwith %}
+{% endfor %}
+
+<p class="mt-10 text-xs text-muted">{% translate "Invoiced counts current invoices by the day they were issued: a cancelled invoice drops out, and an agreed change counts on the day of the amended invoice. Net cash is money received minus refunds and expenses in the period; money still to come in is shown separately." %}</p>
+{% endblock %}

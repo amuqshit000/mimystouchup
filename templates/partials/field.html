@@ -1,0 +1,7 @@
+{# One accessible form field: label, input, help text and errors linked with aria-describedby. #}
+<div>
+  <label for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} <span class="font-normal text-muted">({{ optional_label|default:_("optional") }})</span>{% endif %}</label>
+  {{ field }}
+  {% if field.help_text %}<span class="helptext" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</span>{% endif %}
+  {{ field.errors }}
+</div>

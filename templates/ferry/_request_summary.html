@@ -1,0 +1,22 @@
+{% load i18n core_tags %}
+<section class="card mt-6 p-6" aria-labelledby="ferry-summary-h">
+  <h2 id="ferry-summary-h" class="heading-md">{% if staff_view %}{% translate "Order request" %}{% else %}{% translate "Your order request" %}{% endif %}</h2>
+  <p class="mt-1 text-sm text-muted">{% blocktranslate with channel=f.get_channel_display %}Sent via {{ channel }}{% endblocktranslate %} · {% translate "Delivery area" %}: {{ f|tr:"delivery_area" }}</p>
+  <table class="mt-4 w-full text-left text-sm">
+    <thead class="text-muted"><tr><th scope="col" class="py-2 font-normal">{% translate "Item" %}</th><th scope="col" class="py-2 text-right font-normal">{% translate "Qty" %}</th><th scope="col" class="py-2 text-right font-normal">{% translate "Amount" %}</th></tr></thead>
+    <tbody>
+      {% for line in f.lines.all %}
+        <tr class="border-t border-line align-top">
+          <td class="py-2 pr-2">{{ line|tr:"product_name" }}{% if line|tr:"options" %}<span class="block text-xs text-muted">{{ line|tr:"options" }}</span>{% endif %}{% if line.requires_measurements %}<span class="block text-xs text-muted">{% translate "Made to measure" %}</span>{% endif %}</td>
+          <td class="py-2 text-right">{{ line.quantity|digits }}</td>
+          <td class="py-2 text-right whitespace-nowrap">{% if line.price_is_starting %}{% translate "from" %} {% endif %}{{ line.line_total_paisa|bdt }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr class="border-t border-line"><th scope="row" colspan="2" class="py-2 font-normal text-muted">{% translate "Delivery" %}</th><td class="py-2 text-right">{{ f.delivery_fee_paisa|bdt }}</td></tr>
+      <tr class="border-t-2 border-ink/20"><th scope="row" colspan="2" class="py-2 font-semibold">{% if f.has_estimates %}{% translate "Estimated total" %}{% else %}{% translate "Total" %}{% endif %}</th><td class="py-2 text-right font-semibold">{{ f.total_paisa|bdt }}</td></tr>
+    </tfoot>
+  </table>
+  <p class="mt-3 text-xs text-muted">{% if staff_view %}{% translate "Prices as shown in the cart when it was sent. Confirm availability and the final price with the customer." %}{% else %}{% translate "This isn't a confirmed order yet. Ferry will confirm availability and the final price with you." %}{% endif %}</p>
+</section>

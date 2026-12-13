@@ -1,0 +1,53 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load i18n core_tags %}
+{% block title %}{{ invoice.reference }} · {% translate "Dashboard" %}{% endblock %}
+{% block dashboard_content %}
+<div class="no-print flex flex-wrap items-center justify-between gap-3 text-sm">
+  <p><a href="{% url 'dashboard:invoices' %}" class="text-muted">{% translate "Invoices" %}</a><span class="text-muted" aria-hidden="true"> / </span><span aria-current="page">{{ invoice.reference }}</span></p>
+  <p class="flex flex-wrap gap-2"><a href="{{ invoice.request.get_staff_url }}" class="btn-quiet">{{ invoice.request.reference }}</a><button type="button" class="btn-outline" data-print hidden>{% translate "Print or save as PDF" %}</button></p>
+</div>
+<div class="mt-4">{% include "billing/_invoice_document.html" %}</div>
+{% if not invoice.is_ferry %}
+<section id="receipts" class="no-print card mt-6 p-6" aria-labelledby="receipts-h">
+  <h2 id="receipts-h" class="heading-md">{% translate "Money received" %}</h2>
+  <p class="mt-1 text-sm text-muted">{% translate "Record what the customer paid for this booking (usually cash on the day). It counts in the reports from the date received." %}</p>
+  {% if receipts %}
+    <ul class="mt-4 space-y-2 text-sm">
+      {% for r in receipts %}
+        <li class="rounded-xl border border-line p-3 {% if r.is_void %}text-muted{% endif %}">
+          <p class="flex flex-wrap justify-between gap-2"><span>{% if r.is_void %}<s>{{ r.amount_paisa|bdt }}</s> <span class="badge">{% translate "Voided" %}</span>{% else %}<strong>{{ r.amount_paisa|bdt }}</strong>{% endif %} · {{ r.get_method_display }}{% if r.reference %} <span class="font-mono">{{ r.reference }}</span>{% endif %}</span><span class="text-xs text-muted">{{ r.received_on|date:"j M Y"|digits }} · {{ r.recorded_by.get_full_name }}</span></p>
+          {% if r.note %}<p class="mt-1 text-xs text-muted">{{ r.note }}</p>{% endif %}
+          {% if r.is_void %}<p class="mt-1 text-xs">{% translate "Reason" %}: {{ r.void_reason }}</p>{% else %}
+            <details class="mt-2"><summary class="cursor-pointer text-xs">{% translate "Recorded by mistake?" %}</summary>
+              <form method="post" action="{% url 'dashboard:receipt_action' invoice.reference %}" class="form-stack mt-2 flex flex-wrap items-end gap-2">
+                {% csrf_token %}<input type="hidden" name="action" value="void"><input type="hidden" name="receipt" value="{{ r.pk }}">
+                <div><label for="void-{{ r.pk }}" class="text-xs">{% translate "Why is it wrong?" %}</label><input id="void-{{ r.pk }}" name="reason" maxlength="200" required></div>
+                <button type="submit" class="btn border border-red-300 text-sm text-red-800 hover:bg-red-50">{% translate "Void this record" %}</button>
+              </form>
+            </details>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+  {% if can_record %}
+    <form method="post" action="{% url 'dashboard:receipt_action' invoice.reference %}" class="form-stack mt-5 space-y-4" novalidate>
+      {% csrf_token %}<input type="hidden" name="action" value="record">
+      {% include "partials/form_errors.html" with form=receipt_form %}
+      <div class="grid gap-4 sm:grid-cols-3">
+        {% include "partials/field.html" with field=receipt_form.amount_taka %}
+        {% include "partials/field.html" with field=receipt_form.method %}
+        {% include "partials/field.html" with field=receipt_form.received_on %}
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        {% include "partials/field.html" with field=receipt_form.reference %}
+        {% include "partials/field.html" with field=receipt_form.note %}
+      </div>
+      <button type="submit" class="btn-primary">{% translate "Record payment" %}</button>
+    </form>
+  {% elif invoice.status == "issued" %}
+    <p class="mt-4 text-sm font-semibold">{% translate "Paid in full." %}</p>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

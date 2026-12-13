@@ -1,0 +1,35 @@
+{% load i18n core_tags %}
+{# The customer's review of a completed booking or order. Expects: req, review, can_review, review_form #}
+{% if can_review or review %}
+<section id="review" class="card mt-6 scroll-mt-24 p-6" aria-labelledby="review-h">
+  <h2 id="review-h" class="heading-md">{% if review %}{% translate "Your review" %}{% elif req.kind == "beauty" %}{% translate "How was your booking?" %}{% else %}{% translate "How was your order?" %}{% endif %}</h2>
+  {% if review %}
+    <p class="mt-2 text-sm"><span class="badge">{{ review.get_status_display }}</span>
+      {% if review.status == "pending" %}<span class="text-muted">{% translate "Mimy will read it before it appears on the website." %}</span>{% elif review.status == "published" %}<span class="text-muted">{% translate "Thank you! It's on the website." %}</span>{% else %}<span class="text-muted">{% translate "It isn't shown on the website. You can change it and send it again." %}</span>{% endif %}</p>
+    <div class="mt-3">{% include "reviews/_stars.html" with rating=review.rating %}</div>
+    <p class="mt-2 whitespace-pre-line text-sm">{{ review.body }}</p>
+    {% if review.reply and review.status == "published" %}<p class="mt-3 border-l-2 border-accent pl-3 text-sm text-muted"><span class="font-semibold">{{ req.business|tr:"name" }}:</span> {{ review.reply }}</p>{% endif %}
+  {% else %}
+    <p class="mt-2 text-sm text-muted">{% translate "A few words help other customers, and Mimy reads every one." %}</p>
+  {% endif %}
+  {% if can_review %}
+    <details class="mt-4" {% if not review or review_form.errors %}open{% endif %}>
+      {% if review %}<summary class="cursor-pointer text-sm font-semibold">{% translate "Change your review" %}</summary>{% endif %}
+      <form method="post" action="{% url 'account:review_submit' req.reference %}" class="form-stack mt-3 space-y-4" novalidate>
+        {% csrf_token %}
+        <fieldset>
+          <legend class="font-semibold">{{ review_form.rating.label }}</legend>
+          <div class="mt-2 flex flex-wrap gap-2">
+            {% for radio in review_form.rating %}
+              <label for="{{ radio.id_for_label }}" class="mb-0 flex cursor-pointer items-center gap-2 rounded-sm border border-line px-3 py-2 font-normal hover:bg-surface-2">{{ radio.tag }} <span aria-hidden="true" class="text-highlight">{% for n in "12345" %}{% if forloop.counter <= radio.data.value %}★{% endif %}{% endfor %}</span><span class="sr-only">{% blocktranslate with n=radio.data.value|digits %}{{ n }} out of 5 stars{% endblocktranslate %}</span></label>
+            {% endfor %}
+          </div>
+          {{ review_form.rating.errors }}
+        </fieldset>
+        {% include "partials/field.html" with field=review_form.body %}
+        <button type="submit" class="btn-primary">{% if review %}{% translate "Send the changed review" %}{% else %}{% translate "Send review" %}{% endif %}</button>
+      </form>
+    </details>
+  {% endif %}
+</section>
+{% endif %}

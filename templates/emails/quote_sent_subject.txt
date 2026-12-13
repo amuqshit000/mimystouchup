@@ -1,0 +1,1 @@
+{% load i18n %}{% if amendment %}{% blocktranslate %}Proposed change to your order {{ reference }}{% endblocktranslate %}{% elif revision > 1 %}{% blocktranslate %}Revised quote for {{ reference }}{% endblocktranslate %}{% else %}{% blocktranslate %}Your quote for {{ reference }}{% endblocktranslate %}{% endif %}

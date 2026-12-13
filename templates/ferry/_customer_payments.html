@@ -1,0 +1,50 @@
+{% load i18n core_tags %}
+{# The customer pays outside the website and tells us the bKash transaction ID. Expects: order, payments_due, payment_history, can_correct #}
+{% if payments_due or payment_history %}
+<div id="payments" class="mt-6 scroll-mt-24 border-t border-line pt-5">
+  <h3 class="text-lg font-semibold">{% translate "Payments" %}</h3>
+  {% for item in payments_due %}
+    {% with ins=item.instructions ob=item.obligation %}
+    <div class="mt-4 rounded-sm border border-line p-4">
+      <p class="font-semibold">{{ ob.get_kind_display }}: {{ item.remaining_paisa|bdt }}</p>
+      {% if item.being_checked %}
+        <p class="mt-2 text-sm">{% translate "Thank you! Ferry is checking your payment and will confirm in your chat. You don't need to pay again." %}</p>
+      {% else %}
+      {% if ins.simulated %}<p class="mt-2 rounded-sm bg-highlight/15 p-2 text-xs text-highlight">{% translate "Test mode: these bKash details are made up. Don't send real money." %}</p>{% endif %}
+      <ol class="mt-3 list-decimal space-y-1 pl-5 text-sm">
+        <li>{% blocktranslate with amount=item.remaining_paisa|bdt number=ins.recipient_number %}In your bKash app, use Send Money to send {{ amount }} to {{ number }}{% endblocktranslate %}{% if ins.recipient_name %} ({{ ins.recipient_name }}){% endif %}.</li>
+        <li>{% blocktranslate with ref=ins.reference_hint %}Write {{ ref }} as the reference.{% endblocktranslate %}</li>
+        <li>{% translate "Enter the transaction ID from the bKash confirmation below." %}</li>
+      </ol>
+      <p class="mt-2 text-xs text-muted">{% translate "Ferry will never ask for your bKash PIN or a verification code. Don't share them with anyone." %}</p>
+      {% with form=item.form %}
+        <form method="post" action="{% url 'account:payment_submit' req.reference %}" class="form-stack mt-4 space-y-3" novalidate>
+          {% csrf_token %}{{ form.obligation }}{{ form.replaces }}
+          {% if form.errors %}<p class="text-sm text-red-800" role="alert" tabindex="-1" data-autofocus>{% translate "Please correct the highlighted fields." %}</p>{% endif %}
+          <div class="grid gap-3 sm:grid-cols-2">
+            {% include "partials/field.html" with field=form.trx_id %}
+            {% include "partials/field.html" with field=form.amount %}
+          </div>
+          {% include "partials/field.html" with field=form.sender_number %}
+          <button type="submit" class="btn-primary">{% translate "I've paid: send the transaction ID" %}</button>
+        </form>
+      {% endwith %}
+      {% endif %}
+    </div>
+    {% endwith %}
+  {% endfor %}
+
+  {% if payment_history %}
+    <ul class="mt-4 space-y-2 text-sm">
+      {% for p in payment_history %}
+        <li class="flex flex-wrap items-baseline justify-between gap-2 rounded-sm bg-surface-2 px-3 py-2">
+          <span>{% if p.method == "cash" %}{% translate "Cash on delivery" %}{% else %}bKash <span class="font-mono">{{ p.reference }}</span>{% endif %} · {{ p.amount_paisa|bdt }}</span>
+          <span class="badge {% if p.status == 'rejected' %}border-red-300 text-red-800{% endif %}">{{ p.get_status_display }}</span>
+          {% if p.status == "rejected" and p.rejection_reason %}<span class="w-full text-xs text-red-800">{{ p.rejection_reason }}</span>{% endif %}
+          {% if p in can_correct %}<span class="w-full text-xs">{% translate "Please check the transaction ID in your bKash app and send it again above." %}</span>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</div>
+{% endif %}

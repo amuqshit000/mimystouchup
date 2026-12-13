@@ -1,0 +1,25 @@
+{% load i18n core_tags %}
+<section class="card mt-6 p-6" aria-labelledby="summary-h">
+  <h2 id="summary-h" class="heading-md">{% if staff_view %}{% translate "Enquiry details" %}{% else %}{% translate "Your enquiry" %}{% endif %}</h2>
+  <dl class="mt-4 grid gap-x-8 gap-y-4 text-sm sm:grid-cols-2">
+    <div><dt class="font-semibold">{% translate "Event date" %}</dt><dd class="text-muted">{{ e.event_date|date:"l, j F Y"|digits }}</dd></div>
+    <div><dt class="font-semibold">{% translate "Preferred start time" %}</dt><dd class="text-muted">{{ e.preferred_start|time:"H:i"|digits }}{% if e.ready_by %} · {% translate "Ready by" %} {{ e.ready_by|time:"H:i"|digits }}{% endif %}</dd></div>
+    {% if e.alternate_date %}<div><dt class="font-semibold">{% translate "Alternate" %}</dt><dd class="text-muted">{{ e.alternate_date|date:"j F Y"|digits }}{% if e.alternate_start %} · {{ e.alternate_start|time:"H:i"|digits }}{% endif %}</dd></div>{% endif %}
+    <div><dt class="font-semibold">{% translate "Where" %}</dt><dd class="text-muted">{% if e.location == "travel" %}{{ e.travel_area|tr:"name" }}{% if e.venue_name %} · {{ e.venue_name }}{% endif %}<br>{{ e.venue_address|linebreaksbr }}{% if e.venue_notes %}<br>{{ e.venue_notes }}{% endif %}{% else %}{% translate "In the studio" %}{% endif %}</dd></div>
+    <div><dt class="font-semibold">{% translate "Contact phone for the day" %}</dt><dd class="text-muted">{{ e.contact_phone }}</dd></div>
+  </dl>
+  <h3 class="mt-6 font-semibold">{% translate "Services" %}</h3>
+  <table class="mt-2 w-full text-left text-sm">
+    <thead class="text-muted"><tr><th scope="col" class="py-2 font-normal">{% translate "Service" %}</th><th scope="col" class="py-2 font-normal">{% translate "People" %}</th><th scope="col" class="py-2 text-right font-normal">{% translate "Starting from (each)" %}</th></tr></thead>
+    <tbody>
+      {% for line in e.lines.all %}
+        <tr class="border-t border-line"><td class="py-2">{{ line|tr:"service_name" }}</td><td class="py-2">{{ line.client_count|digits }}</td><td class="py-2 text-right">{{ line.starting_price_paisa|bdt }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="mt-3 text-xs text-muted">{% translate "Starting prices are a guide. Your quote from Mimy confirms the final price, timing and travel." %}</p>
+  {% if e.notes %}
+    <h3 class="mt-6 font-semibold">{% translate "Notes" %}</h3>
+    <p class="mt-1 text-sm text-muted">{{ e.notes|linebreaksbr }}</p>
+  {% endif %}
+</section>

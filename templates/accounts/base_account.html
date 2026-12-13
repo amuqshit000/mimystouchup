@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block title %}{% translate "My account" %} · {% translate "Mimy's Touchup" %}{% endblock %}
+
+{% block content %}
+<section class="container-page grid gap-10 py-12 md:grid-cols-4 md:py-16">
+  <aside>
+    <p class="eyebrow">{% translate "My account" %}</p>
+    <p class="mt-2 font-semibold">{{ user.get_full_name }}</p>
+    <nav class="mt-6" aria-label="{% translate 'Account' %}">
+      <ul class="flex flex-wrap gap-1 md:flex-col">
+        <li><a href="{% url 'account:overview' %}" class="nav-link block" {% if section == 'overview' %}aria-current="page"{% endif %}>{% translate "Profile" %}</a></li>
+        <li><a href="{% url 'account:enquiries' %}" class="nav-link block" {% if section == 'enquiries' %}aria-current="page"{% endif %}>{% translate "Enquiries" %}</a></li>
+        <li><a href="{% url 'account:orders' %}" class="nav-link block" {% if section == 'orders' %}aria-current="page"{% endif %}>{% translate "Orders" %}</a></li>
+        <li><a href="{% url 'account:messages' %}" class="nav-link block" {% if section == 'messages' %}aria-current="page"{% endif %}>{% translate "Messages" %}{% include "partials/unread_badge.html" %}</a></li>
+        <li><a href="{% url 'account:invoices' %}" class="nav-link block" {% if section == 'invoices' %}aria-current="page"{% endif %}>{% translate "Invoices" %}</a></li>
+      </ul>
+    </nav>
+    <div class="mt-6 border-t border-line pt-4 text-sm">
+      <a href="{% url 'account_change_password' %}" class="nav-link block">{% translate "Change password" %}</a>
+      <form method="post" action="{% url 'account_logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="nav-link block w-full cursor-pointer text-left">{% translate "Sign out" %}</button>
+      </form>
+    </div>
+  </aside>
+  <div class="min-w-0 md:col-span-3">
+    {% block account_content %}{% endblock %}
+  </div>
+</section>
+{% endblock %}

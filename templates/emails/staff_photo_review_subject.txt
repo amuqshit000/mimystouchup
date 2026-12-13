@@ -1,0 +1,1 @@
+{% load i18n %}{% translate "Photos are waiting for your review" %}

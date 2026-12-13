@@ -1,0 +1,54 @@
+# Local services for development: PostgreSQL and Mailpit.
+# The Django app itself runs on Windows with `uv run manage.py runserver`.
+#   Start:  docker compose up -d
+#   Stop:   docker compose down        (data stays in the named volume)
+# Image versions are pinned here so every machine runs the same database version.
+
+name: mimystouchup
+
+services:
+  db:
+    image: postgres:17.7
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-mimystouchup}
+      POSTGRES_USER: ${POSTGRES_USER:-mimy}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      TZ: UTC
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:v1.27
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8025:8025"  # web UI
+      - "127.0.0.1:1025:1025"  # SMTP
+
+  # Optional local AI for the chat assistant (Phase 10). Only starts with the "ai" profile:
+  #   docker compose --profile ai up -d ollama
+  #   docker compose exec ollama ollama pull gemma3:4b
+  # Bound to 127.0.0.1: customers never reach it; only the worker on this machine does.
+  ollama:
+    image: ollama/ollama:0.40.19
+    profiles: ["ai"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama:/root/.ollama
+    environment:
+      OLLAMA_KEEP_ALIVE: 30m
+      OLLAMA_NO_CLOUD: "true"  # local models only; nothing is sent to a cloud service
+    gpus: ${OLLAMA_GPUS:-all}
+
+volumes:
+  pgdata:
+  ollama:

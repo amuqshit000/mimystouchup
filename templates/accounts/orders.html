@@ -1,0 +1,31 @@
+{% extends "accounts/base_account.html" %}
+{% load i18n core_tags %}
+{% block account_content %}
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <h1 class="heading-lg">{% translate "Orders" %}</h1>
+  <a href="{% url 'ferry:landing' %}" class="btn-outline">{% translate "Visit Ferry" %}</a>
+</div>
+{% if items %}
+  <ul class="mt-8 space-y-3">
+    {% for r in items %}
+      {% with f=r.ferryrequest %}
+      <li>
+        <a href="{{ r.get_absolute_url }}" class="card block p-5 no-underline hover:border-accent">
+          <span class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-semibold">{{ r.reference }}</span>
+            <span class="flex flex-wrap gap-2"><span class="badge">{{ r.customer_status_label }}</span>{% if r.ferryorder and not r.ferryorder.is_cancelled %}<span class="badge {% if r.ferryorder.payment_status == 'awaiting' %}bg-highlight/15 text-highlight{% endif %}">{{ r.ferryorder.get_payment_status_display }}</span>{% endif %}</span>
+          </span>
+          <span class="mt-2 block text-sm text-muted">
+            {{ r.created_at|date:"j F Y"|digits }}{% if f %} · {% for line in f.lines.all %}{{ line|tr:"product_name" }} × {{ line.quantity|digits }}{% if not forloop.last %}, {% endif %}{% endfor %} · {% if r.ferryorder %}{{ r.ferryorder.total_paisa|bdt }}{% else %}{% if f.has_estimates %}{% translate "Estimated total" %} {% endif %}{{ f.total_paisa|bdt }}{% endif %}{% endif %}
+          </span>
+        </a>
+      </li>
+      {% endwith %}
+    {% endfor %}
+  </ul>
+{% else %}
+  {% url 'ferry:landing' as cta_url %}
+  {% translate "No orders yet" as t %}{% translate "When you order from Ferry or send us your cart, it appears here with its reference and a private chat." as b %}{% translate "Visit Ferry" as c %}
+  {% include "accounts/_empty_state.html" with empty_title=t empty_body=b empty_url=cta_url empty_cta=c %}
+{% endif %}
+{% endblock %}

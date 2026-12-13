@@ -1,0 +1,11 @@
+{% extends "ferry/base_ferry.html" %}
+{% load i18n %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block title %}{% translate "Cart" %} · Ferry{% endblock %}
+
+{% block ferry_content %}
+<section class="container-page py-12 md:py-16">
+  <h1 class="heading-xl">{% translate "Your cart" %}</h1>
+  {% include "ferry/_cart_body.html" %}
+</section>
+{% endblock %}

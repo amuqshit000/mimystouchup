@@ -1,0 +1,47 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load i18n core_tags %}
+{% block title %}{% translate "Orders" %} · {% translate "Dashboard" %}{% endblock %}
+
+{% block dashboard_content %}
+<h1 class="heading-lg">{% translate "Ferry orders" %}</h1>
+<div class="mt-4 flex flex-wrap items-end justify-between gap-4">
+  <nav aria-label="{% translate 'Filter orders' %}"><ul class="flex flex-wrap gap-2">
+    {% for key, label in filters %}<li><a href="?show={{ key }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}" class="badge {% if show == key %}bg-accent text-accent-ink{% endif %}" {% if show == key %}aria-current="page"{% endif %}>{{ label }}</a></li>{% endfor %}
+  </ul></nav>
+  <form method="get" class="flex items-end gap-2" role="search">
+    <input type="hidden" name="show" value="{{ show }}">
+    <div><label for="order-q" class="text-sm">{% translate "Search" %}</label><input id="order-q" type="search" name="q" value="{{ query }}" placeholder="FR-2026-00001" class="w-56"></div>
+    <button type="submit" class="btn-outline">{% translate "Search" %}</button>
+  </form>
+</div>
+
+{% if orders %}
+  <div class="mt-6 overflow-x-auto">
+    <table class="w-full min-w-[40rem] text-left text-sm">
+      <caption class="sr-only">{% translate "Ferry orders" %}</caption>
+      <thead class="text-muted"><tr>
+        <th scope="col" class="py-2 font-normal">{% translate "Reference" %}</th>
+        <th scope="col" class="py-2 font-normal">{% translate "Customer" %}</th>
+        <th scope="col" class="py-2 font-normal">{% translate "Placed" %}</th>
+        <th scope="col" class="py-2 font-normal">{% translate "Payment" %}</th>
+        <th scope="col" class="py-2 font-normal">{% translate "Status" %}</th>
+        <th scope="col" class="py-2 text-right font-normal">{% translate "Total" %}</th>
+      </tr></thead>
+      <tbody>
+        {% for o in orders %}
+          <tr class="border-t border-line align-top">
+            <td class="py-2"><a href="{% url 'dashboard:request_detail' o.request.reference %}#order">{{ o.request.reference }}</a></td>
+            <td class="py-2">{{ o.recipient_name }}<span class="block text-xs text-muted">{{ o.district }}</span></td>
+            <td class="py-2"><time datetime="{{ o.placed_at|date:'c' }}">{{ o.placed_at|date:"j M, H:i"|digits }}</time></td>
+            <td class="py-2">{{ o.get_payment_method_display }}<span class="block text-xs text-muted">{% blocktranslate with up=o.upfront_paisa|bdt %}{{ up }} upfront{% endblocktranslate %}</span></td>
+            <td class="py-2"><span class="badge">{% if o.is_cancelled %}{{ o.get_status_display }}{% else %}{{ o.get_payment_status_display }}{% endif %}</span>{% if not o.is_cancelled %}<span class="block text-xs text-muted">{{ o.get_fulfilment_status_display }}</span>{% endif %}</td>
+            <td class="py-2 text-right whitespace-nowrap">{{ o.total_paisa|bdt }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <p class="card mt-6 p-6 text-sm text-muted">{% if query %}{% translate "No orders match your search." %}{% else %}{% translate "No orders here yet." %}{% endif %}</p>
+{% endif %}
+{% endblock %}

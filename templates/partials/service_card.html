@@ -1,0 +1,27 @@
+{% load i18n core_tags %}
+{% comment %} A service as a cinematic card: the photo fills it, the name sits on a dark fade and the summary
+   slides up on hover (always shown on touch screens). Optional: number (01, 02...), tilt (3D hover). {% endcomment %}
+<article class="group relative aspect-[3/4] max-h-[min(34rem,66vh)] w-full overflow-hidden bg-noir-2" data-morph{% if tilt %} data-tilt{% endif %}>
+  <div class="photo-cinematic absolute inset-0">
+    {% if service.image %}
+      {% responsive_img service.image alt=service|tr:"image_alt" sizes="(min-width: 1024px) 26vw, (min-width: 640px) 46vw, 80vw" css="h-full w-full object-cover transition-transform duration-1000 ease-soft group-hover:scale-110" width=800 height=1066 %}
+    {% else %}
+      <div class="placeholder-img h-full w-full" role="presentation"></div>
+    {% endif %}
+  </div>
+  <div class="absolute inset-0 bg-gradient-to-t from-noir via-noir/40 to-transparent" aria-hidden="true"></div>
+  {% if number %}<span class="absolute top-5 right-6 font-display text-4xl italic text-noir-ink/75" aria-hidden="true">{{ number|stringformat:"02d"|digits }}</span>{% endif %}
+  <div class="absolute inset-x-0 bottom-0 p-6 text-noir-ink sm:p-7">
+    <p class="kicker">{{ service.get_category_display }}</p>
+    <h3 class="font-display mt-2 text-3xl leading-tight"><a href="{{ service.get_absolute_url }}" class="text-noir-ink no-underline after:absolute after:inset-0">{{ service|tr:"name" }}</a></h3>
+    {% with summary=service|tr:"summary" %}{% if summary %}
+      <div class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-500 ease-soft group-hover:grid-rows-[1fr] group-focus-within:grid-rows-[1fr] [@media(hover:none)]:grid-rows-[1fr]">
+        <p class="overflow-hidden text-sm text-noir-muted"><span class="block pt-2">{{ summary }}</span></p>
+      </div>
+    {% endif %}{% endwith %}
+    <p class="mt-4 flex items-center justify-between border-t border-noir-ink/20 pt-3 text-sm text-noir-muted">
+      <span>{% translate "Starting from" %} <span class="font-display text-lg text-gold">{{ service.starting_price_paisa|bdt }}</span></span>
+    </p>
+  </div>
+  <span class="pointer-events-none absolute inset-0 ring-1 ring-noir-ink/10 ring-inset transition duration-500 group-hover:ring-gold/70" aria-hidden="true"></span>
+</article>

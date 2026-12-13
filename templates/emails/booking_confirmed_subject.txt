@@ -1,0 +1,1 @@
+{% load i18n %}{% blocktranslate %}Booking confirmed: {{ reference }}{% endblocktranslate %}

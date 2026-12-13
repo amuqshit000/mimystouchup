@@ -1,0 +1,73 @@
+{% extends "accounts/base_account.html" %}
+{% load i18n core_tags %}
+{% block title %}{{ req.reference }} · {% translate "Mimy's Touchup" %}{% endblock %}
+
+{% block account_content %}
+<nav class="text-sm" aria-label="{% translate 'Breadcrumb' %}">
+  {% if req.kind == "ferry" %}<a href="{% url 'account:orders' %}" class="text-muted">{% translate "Orders" %}</a>{% else %}<a href="{% url 'account:enquiries' %}" class="text-muted">{% translate "Enquiries" %}</a>{% endif %}
+  <span class="text-muted" aria-hidden="true"> / </span><span aria-current="page">{{ req.reference }}</span>
+</nav>
+
+<div class="mt-3 flex flex-wrap items-start justify-between gap-4">
+  <div>
+    <p class="eyebrow">{{ req.business|tr:"name" }}</p>
+    <h1 class="heading-lg mt-1">{{ req.reference }}</h1>
+    <p class="mt-2"><span class="badge">{{ req.customer_status_label }}</span></p>
+  </div>
+  <a href="{% url 'account:thread' req.reference %}" class="btn-primary">{% if req.kind == "beauty" %}{% translate "Chat about your enquiry" %}{% else %}{% translate "Chat about your order" %}{% endif %}</a>
+</div>
+
+{% include "reviews/_customer_review.html" %}
+{% include "billing/_customer_booking.html" %}
+{% if order %}<div class="mt-6">{% include "ferry/_order_panel.html" %}</div>{% endif %}
+{% include "billing/_customer_quote.html" %}
+
+{% if req.kind == "beauty" and detail %}
+  {% include "beauty/_enquiry_summary.html" with e=detail %}
+{% elif req.kind == "ferry" and detail %}
+  {% if not order %}{% include "ferry/_request_summary.html" with f=detail %}{% endif %}
+  {% include "ferry/_measurements.html" %}
+{% endif %}
+
+{% if photos %}
+  <section class="card mt-6 p-6" aria-labelledby="photos-h">
+    <h2 id="photos-h" class="heading-md">{% translate "Your photos" %}</h2>
+    <ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {% for p in photos %}
+        <li>
+          {% if p.status == "approved" %}
+            <a href="{{ p.get_url }}" target="_blank" rel="noopener"><img src="{{ p.get_url }}" alt="{% if req.kind == 'ferry' %}{% translate 'Reference photo you shared' %}{% else %}{% translate 'Inspiration photo you shared' %}{% endif %}" class="aspect-square w-full rounded-sm object-cover" loading="lazy" width="200" height="200"><span class="sr-only"> ({% translate "opens in a new tab" %})</span></a>
+          {% elif p.status == "rejected" %}
+            <p class="flex aspect-square items-center justify-center rounded-sm bg-surface-2 p-3 text-center text-xs">{% translate "This photo wasn't accepted. You can send a different one in the chat." %}</p>
+          {% else %}
+            <p class="flex aspect-square items-center justify-center rounded-sm bg-surface-2 p-3 text-center text-xs text-muted">{% translate "Photo received. It will appear once it has been checked." %}</p>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endif %}
+
+<section class="card mt-6 p-6" aria-labelledby="history-h">
+  <h2 id="history-h" class="heading-md">{% translate "History" %}</h2>
+  <ol class="mt-4 space-y-2 text-sm">
+    {% for ev in events %}
+      <li class="flex gap-3"><time class="w-36 shrink-0 text-muted" datetime="{{ ev.created_at|date:'c' }}">{{ ev.created_at|date:"j M Y, H:i"|digits }}</time>
+        <span>{% if ev.to_status == "received" and not ev.from_status %}{% translate "Request received" %}{% elif ev.from_status and ev.from_status == ev.to_status %}{% include "workflow/_event_note.html" %}{% else %}{% include "workflow/_status_label.html" with status=ev.to_status kind=req.kind %}{% endif %}</span></li>
+    {% endfor %}
+  </ol>
+</section>
+
+{% if can_cancel %}
+  <section class="mt-6" aria-labelledby="cancel-h">
+    <details class="card p-6">
+      <summary id="cancel-h" class="cursor-pointer font-semibold">{% translate "Cancel this request" %}</summary>
+      <p class="mt-3 text-sm text-muted">{% translate "If your plans have changed you can cancel. Mimy will be notified. This can't be undone." %}</p>
+      <form method="post" action="{% url 'account:request_cancel' req.reference %}" class="mt-4">
+        {% csrf_token %}
+        <button type="submit" class="btn border border-red-300 text-red-800 hover:bg-red-50">{% translate "Yes, cancel my request" %}</button>
+      </form>
+    </details>
+  </section>
+{% endif %}
+{% endblock %}

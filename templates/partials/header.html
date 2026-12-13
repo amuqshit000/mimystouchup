@@ -1,0 +1,27 @@
+{% load i18n core_tags %}
+{% get_current_language as LANGUAGE_CODE %}
+<header class="sticky top-0 z-40 border-b border-line/70 bg-surface/85 backdrop-blur-md">
+  <div class="container-page flex items-center justify-between gap-4 py-3.5">
+    <a href="{% url 'core:home' %}" class="flex shrink-0 flex-col leading-none no-underline whitespace-nowrap text-ink">
+      {% if touchup.logo %}
+        <img src="{{ touchup.logo.url }}" alt="{% translate "Mimy's Touchup" %}" class="h-10 w-auto sm:h-12" height="48">
+      {% else %}
+        <span class="font-display text-[1.6rem] leading-none">{% translate "Mimy's Touchup" %}</span>
+        <span class="mt-1 text-xs text-muted">{% translate "Bridal artistry" %}</span>
+      {% endif %}
+    </a>
+
+    <nav aria-label="{% translate 'Main' %}" class="hidden xl:block">
+      <ul class="flex items-center gap-1">
+        {% include "partials/nav_links.html" %}
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      {% include "partials/_language_switch.html" %}
+      {% include "partials/_account_link.html" %}
+      <a href="{% url 'beauty:enquiry' %}" class="btn-primary hidden px-5 py-2.5 sm:inline-flex">{% translate "Send an enquiry" %}</a>
+      {% include "partials/_menu.html" with nav="partials/nav_links.html" %}
+    </div>
+  </div>
+</header>

@@ -1,0 +1,116 @@
+{% extends "ferry/base_ferry.html" %}
+{% load i18n core_tags %}
+{% block title %}{{ product|tr:"name" }} · Ferry{% endblock %}
+{% block meta_description %}{{ product|tr:"summary" }}{% endblock %}
+{% block og_image %}{% with image=product.primary_image %}{% if image %}<meta property="og:image" content="{{ site_url }}{{ image.image.url }}">{% else %}{{ block.super }}{% endif %}{% endwith %}{% endblock %}
+
+{% block ferry_content %}
+<article class="container-page grid gap-12 pt-6 pb-10 lg:grid-cols-12">
+  {# Gallery: a swipeable carousel with a counter; all photos stay reachable without JavaScript. #}
+  <div class="lg:col-span-7" data-carousel aria-roledescription="carousel" aria-label="{% translate 'Photos' %}">
+    <div class="relative">
+      <ul class="carousel-track gap-3 pb-0" data-track tabindex="0" aria-label="{% translate 'Photos' %}">
+        {% for image in product.images.all %}
+          <li class="w-full" role="group" aria-roledescription="slide" {% if forloop.first %}data-morph-target data-fly-image{% endif %}>
+            <div class="rounded-sm" data-zoom>
+              {% if forloop.first %}{% responsive_img image.image alt=image|tr:"alt" sizes="(min-width: 1024px) 55vw, 100vw" css="aspect-[4/5] w-full object-cover" width=1000 height=1250 priority=True %}{% else %}{% responsive_img image.image alt=image|tr:"alt" sizes="(min-width: 1024px) 55vw, 100vw" css="aspect-[4/5] w-full object-cover" width=1000 height=1250 %}{% endif %}
+              <button type="button" class="zoom-hint" data-zoom-toggle aria-pressed="false">{% translate "Zoom" %}<span class="sr-only"> {% blocktranslate with n=forloop.counter|digits %}photo {{ n }}{% endblocktranslate %}</span></button>
+            </div>
+          </li>
+        {% empty %}
+          <li class="w-full"><div class="placeholder-img aspect-[4/5] rounded-sm" role="presentation"></div></li>
+        {% endfor %}
+      </ul>
+      <div class="carousel-controls absolute right-4 bottom-4 rounded-full bg-surface/90 py-1.5 pr-1.5 pl-4 backdrop-blur" data-controls hidden>
+        <span class="carousel-count" data-count aria-hidden="true"></span>
+        <button type="button" class="icon-btn size-9 text-ink" data-prev aria-label="{% translate 'Previous photo' %}"><span aria-hidden="true">←</span></button>
+        <button type="button" class="icon-btn size-9 text-ink" data-next aria-label="{% translate 'Next photo' %}"><span aria-hidden="true">→</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="lg:col-span-5 lg:sticky lg:top-28 lg:self-start">
+    <nav class="text-sm" aria-label="{% translate 'Breadcrumb' %}">
+      <a href="{% url 'ferry:landing' %}#shop" class="text-muted no-underline hover:text-ink">{% translate "Shop" %}</a>
+      <span aria-hidden="true" class="text-muted"> / </span>
+      <a href="{% url 'ferry:landing' %}?category={{ product.category }}#shop" class="text-muted no-underline hover:text-ink">{{ product.get_category_display }}</a>
+      <span aria-hidden="true" class="text-muted"> / </span>
+      <span aria-current="page" class="text-accent">{{ product|tr:"name" }}</span>
+    </nav>
+    <p class="mt-6"><span class="badge bg-highlight/10 text-highlight">{{ product.get_availability_display }}</span></p>
+    <h1 class="font-display mt-4 text-5xl leading-[1.05] sm:text-6xl">{{ product|tr:"name" }}</h1>
+    <p class="mt-5 text-muted">{% if product.price_is_starting %}{% translate "From" %} {% endif %}<span class="font-display text-4xl text-ink">{{ product.base_price_paisa|bdt }}</span></p>
+
+    <dl class="card-soft mt-7 grid gap-3 p-5 text-sm">
+      {% if product|tr:"lead_time" %}<div class="flex gap-2"><dt class="font-semibold">{% translate "Lead time" %}:</dt><dd class="text-muted">{{ product|tr:"lead_time" }}</dd></div>{% endif %}
+      {% if product|tr:"availability_note" %}<div class="flex gap-2"><dt class="font-semibold">{% translate "Availability" context "product stock" %}:</dt><dd class="text-muted">{{ product|tr:"availability_note" }}</dd></div>{% endif %}
+      <div class="flex gap-2"><dt class="font-semibold">{% translate "Delivery" %}:</dt><dd class="text-muted">{% translate "Nationwide; fee by area, shown at checkout" %}</dd></div>
+    </dl>
+
+    <div class="prose-copy mt-6 text-muted">{{ product|tr:"description"|linebreaks }}</div>
+
+    <div id="added" class="mt-8 scroll-mt-28">
+    {% for message in messages %}{% if "cart-added" in message.tags %}
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-3 border border-accent/60 bg-accent/10 p-4" role="status">
+        <p class="font-medium">{{ message }}</p>
+        <a href="{% url 'ferry:cart' %}" class="btn-primary px-5 py-2.5">{% translate "View cart" %}</a>
+      </div>
+    {% endif %}{% endfor %}
+    {% if errors %}<span hidden data-replace-url="{{ product.get_absolute_url }}"></span>{% endif %}
+    <form method="post" action="{% url 'ferry:cart_add' product.slug %}" class="form-stack space-y-5" novalidate data-fly-to-cart>
+      {% csrf_token %}
+      {% if errors %}<p class="rounded-sm border border-red-300 bg-red-50 p-3 text-sm text-red-900" role="alert" tabindex="-1" data-autofocus>{% translate "Please choose the options below." %}</p>{% endif %}
+      {% for group in product.option_groups.all %}
+        {% with error=errors|get_item:group.pk picked=chosen|get_item:group.pk %}
+          <fieldset {% if group.is_required %}data-required{% endif %} {% if error %}aria-describedby="option-error-{{ group.pk }}"{% endif %}>
+            <legend class="mb-2 text-sm font-semibold">{{ group|tr:"name" }}{% if not group.is_required %} <span class="font-normal text-muted">({% translate "optional" %})</span>{% endif %}</legend>
+            <div class="flex flex-wrap gap-2">
+              {% for value in group.values.all %}
+                <label class="chip mb-0 cursor-pointer has-[:checked]:border-ink has-[:checked]:bg-ink has-[:checked]:text-surface has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent">
+                  <input type="radio" name="option-{{ group.pk }}" value="{{ value.pk }}" class="sr-only" {% if picked == value.pk|stringformat:"d" or group.values.all|length == 1 %}checked{% endif %}>
+                  {{ value|tr:"label" }}{% if value.price_delta_paisa %} <span class="ml-1 text-xs opacity-80">{% if value.price_delta_paisa > 0 %}+{% endif %}{{ value.price_delta_paisa|bdt }}</span>{% endif %}
+                </label>
+              {% endfor %}
+            </div>
+            {% if error %}<p id="option-error-{{ group.pk }}" class="mt-2 text-sm text-red-800">{{ error }}</p>{% endif %}
+          </fieldset>
+        {% endwith %}
+      {% endfor %}
+
+      {% with fields=product.measurement_fields.all %}
+        {% if product.requires_measurements and fields %}
+          <div class="rounded-sm bg-surface-2 p-4 text-sm">
+            <p class="font-semibold">{% translate "Made to your measurements" %}</p>
+            <p class="mt-1 text-muted">{% translate "We'll ask for these when you order:" %}
+              {% for f in fields %}{{ f|tr:"label" }} ({{ f.get_unit_display }}){% if not forloop.last %}, {% endif %}{% endfor %}.</p>
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <div class="flex flex-wrap items-end gap-3">
+        <div>
+          <label for="quantity">{% translate "Quantity" %}</label>
+          <select id="quantity" name="quantity" class="w-24">
+            {% for n in max_quantity %}<option value="{{ n }}" {% if n == quantity %}selected{% endif %}>{{ n|digits }}</option>{% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn-primary flex-1 sm:flex-none">{% translate "Add to cart" %}</button>
+      </div>
+      {% if product.price_is_starting %}<p class="text-sm text-muted">{% translate "This is a starting price. Mimy confirms the final price before you pay anything." %}</p>{% endif %}
+      {% if ferry_business.whatsapp_url %}
+        <p class="text-sm">{% translate "Questions about this piece?" %} <a href="{{ ferry_business.whatsapp_url }}" rel="noopener" target="_blank">{% translate "Ask on WhatsApp" %}<span class="sr-only"> ({% translate "opens in a new tab" %})</span></a></p>
+      {% endif %}
+    </form>
+    </div>
+  </div>
+</article>
+
+{% if related %}
+<section class="container-page section" aria-labelledby="related-heading">
+  <h2 id="related-heading" class="heading-lg">{% translate "You may" %} {% translate "also like" %}</h2>
+  <div class="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+    {% for product in related %}{% include "partials/product_card.html" %}{% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

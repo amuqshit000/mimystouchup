@@ -1,0 +1,35 @@
+{% load i18n %}
+{# Shared chat panel for customers and staff. Needs: items, last_id, pending_list, poll_url, form, viewer_is_staff, post_url #}
+<section id="chat" class="card flex flex-col" aria-labelledby="chat-heading">
+  <div class="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
+    <h2 id="chat-heading" class="heading-md">{% if viewer_is_staff %}{% translate "Conversation" %}{% else %}{% translate "Private chat with Mimy" %}{% endif %}</h2>
+    {% if not viewer_is_staff %}<span class="text-xs text-muted">{% translate "Only you and Mimy can see this." %}</span>{% endif %}
+  </div>
+  <div class="max-h-[60vh] min-h-64 overflow-y-auto px-5 py-2" data-chat-scroll data-lenis-prevent>
+    <div id="message-list" role="log" aria-live="polite" aria-relevant="additions">
+      {% for m in items %}{% include "workflow/_message.html" %}{% endfor %}
+    </div>
+  </div>
+  {% include "workflow/_poller.html" %}
+  {% if not thread_closed %}
+    <form method="post" action="{{ post_url }}" enctype="multipart/form-data" class="form-stack space-y-3 border-t border-line p-5"
+          hx-post="{{ post_url }}" hx-encoding="multipart/form-data" hx-target="#composer-errors" hx-disabled-elt="find button[type=submit]" data-reset-on-success>
+      {% csrf_token %}
+      <div id="composer-errors" aria-live="assertive"></div>
+      <div>
+        <label for="{{ form.body.id_for_label }}" class="sr-only">{{ form.body.label }}</label>
+        {{ form.body }}
+      </div>
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div class="min-w-0 sm:flex-1">
+          <label for="{{ form.photos.id_for_label }}" class="text-xs">{{ form.photos.label }} <span class="font-normal text-muted">({% translate "optional" %})</span></label>
+          {{ form.photos }}
+          {% if form.photos.help_text %}<span class="mt-1 block text-xs text-muted" id="{{ form.photos.auto_id }}_helptext">{{ form.photos.help_text }}</span>{% endif %}
+        </div>
+        <button type="submit" class="btn-primary self-end"><span class="send-idle">{% translate "Send" %}</span><span class="send-busy" aria-hidden="true">{% translate "Sending…" %}</span></button>
+      </div>
+    </form>
+  {% else %}
+    <p class="border-t border-line p-5 text-sm text-muted">{% translate "This conversation is closed." %}</p>
+  {% endif %}
+</section>

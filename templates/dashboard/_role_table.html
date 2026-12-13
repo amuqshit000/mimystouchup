@@ -1,0 +1,36 @@
+{% load i18n %}
+<div class="card mt-4 overflow-x-auto">
+  <table class="w-full text-left text-sm">
+    <thead class="border-b border-line text-muted">
+      <tr>
+        <th scope="col" class="px-4 py-3 font-semibold">{% translate "Name" %}</th>
+        <th scope="col" class="px-4 py-3 font-semibold">{% translate "Email" %}</th>
+        <th scope="col" class="px-4 py-3 font-semibold">{% translate "Role" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for person in people %}
+        <tr class="border-b border-line last:border-0">
+          <td class="px-4 py-3">{{ person.full_name|default:"—" }}</td>
+          <td class="px-4 py-3">{{ person.email }}</td>
+          <td class="px-4 py-3">
+            {% if person.pk == user.pk %}
+              {{ person.get_role_display }} <span class="text-muted">({% translate "you" %})</span>
+            {% else %}
+              <form method="post" action="{% url 'dashboard:change_role' person.pk %}" class="flex items-center gap-2">
+                {% csrf_token %}
+                <label for="role-{{ person.pk }}" class="sr-only">{% translate "Role for" %} {{ person.email }}</label>
+                <select id="role-{{ person.pk }}" name="role" class="rounded-lg border border-line bg-raised px-2 py-1">
+                  {% for value, label in roles %}<option value="{{ value }}" {% if person.role == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                </select>
+                <button type="submit" class="btn-quiet px-3 py-1">{% translate "Save" %}</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="3" class="px-4 py-3 text-muted">{% translate "Nobody yet." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

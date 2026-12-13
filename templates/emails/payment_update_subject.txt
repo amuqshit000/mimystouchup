@@ -1,0 +1,1 @@
+{% load i18n %}{% if verified %}{% blocktranslate %}Payment received for {{ reference }}{% endblocktranslate %}{% else %}{% blocktranslate %}Please check your payment for {{ reference }}{% endblocktranslate %}{% endif %}

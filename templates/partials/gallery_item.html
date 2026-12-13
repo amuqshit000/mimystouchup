@@ -1,0 +1,10 @@
+{% load core_tags %}
+<figure class="group relative overflow-hidden bg-noir-2">
+  <div class="photo-cinematic">
+    {% responsive_img item.image alt=item|tr:"alt" sizes="(min-width: 1024px) 33vw, 50vw" css="w-full object-cover transition-transform duration-1000 ease-soft group-hover:scale-110" width=800 height=1000 %}
+  </div>
+  <figcaption class="absolute inset-x-0 bottom-0 translate-y-2 bg-gradient-to-t from-noir via-noir/60 to-transparent px-5 pt-16 pb-5 text-noir-ink opacity-90 transition duration-500 ease-soft group-hover:translate-y-0 group-hover:opacity-100">
+    <span class="text-xs text-gold">{{ item.get_category_display }}</span>
+    <span class="font-display mt-1 block text-xl">{{ item|tr:"title" }}</span>
+  </figcaption>
+</figure>

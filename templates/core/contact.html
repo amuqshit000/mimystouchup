@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load i18n core_tags %}
+{% block structured_data %}{{ business_schema|json_ld }}{% endblock %}
+{% block title %}{% translate "Contact" %} · {% translate "Mimy's Touchup" %}{% endblock %}
+{% block meta_description %}{% translate "Book a bridal makeup appointment or contact Mimy's Touchup by WhatsApp, Messenger or phone." %}{% endblock %}
+
+{% block content %}
+{% include "partials/page_hero.html" with kicker=_("Contact") title=_("Let's plan") title_em=_("your look") lead=_("The quickest way to book is to check a date and send an enquiry from your account, so your details, quote and chat stay in one private place. You can also reach us directly.") word=_("Hello") %}
+
+<section class="container-page section">
+  <div class="grid gap-px overflow-hidden rounded-sm border border-line bg-line md:grid-cols-3">
+    <div class="bg-surface p-8 sm:p-10">
+      <p class="font-display text-5xl italic text-accent">{{ 1|stringformat:"02d"|digits }}</p>
+      <h2 class="heading-md mt-6">{% translate "Book an appointment" %}</h2>
+      <p class="mt-2 text-sm text-muted">{% translate "See which dates are open, then send your enquiry." %}</p>
+      <div class="mt-8 flex flex-wrap gap-2">
+        <a href="{% url 'beauty:enquiry' %}" class="btn-primary">{% translate "Send an enquiry" %}</a>
+        <a href="{% url 'beauty:availability' %}" class="btn-outline">{% translate "Check availability" %}</a>
+      </div>
+    </div>
+    <div class="bg-surface p-8 sm:p-10">
+      <p class="font-display text-5xl italic text-accent">{{ 2|stringformat:"02d"|digits }}</p>
+      <h2 class="heading-md mt-6">{% translate "Message us" %}</h2>
+      <ul class="mt-6 space-y-3 text-sm">
+        {% if touchup.whatsapp_url %}<li><a href="{{ touchup.whatsapp_url }}" rel="noopener" target="_blank" class="btn-outline w-full">WhatsApp<span class="sr-only"> ({% translate "opens in a new tab" %})</span></a></li>{% endif %}
+        {% if touchup.messenger_url %}<li><a href="{{ touchup.messenger_url }}" rel="noopener" target="_blank" class="btn-outline w-full">Messenger<span class="sr-only"> ({% translate "opens in a new tab" %})</span></a></li>{% endif %}
+        {% if touchup.contact_phone %}<li><a href="tel:{{ touchup.contact_phone }}" class="btn-outline w-full">{% translate "Call" %} {{ touchup.contact_phone|digits }}</a></li>{% endif %}
+        {% if touchup.contact_email %}<li><a href="mailto:{{ touchup.contact_email }}" class="btn-outline w-full">{% translate "Email" %} {{ touchup.contact_email }}</a></li>{% endif %}
+        {% if not touchup.whatsapp_url and not touchup.messenger_url and not touchup.contact_phone %}<li class="text-muted">{% translate "Phone and messaging links will be added soon." %}</li>{% endif %}
+      </ul>
+    </div>
+    <div class="bg-surface p-8 sm:p-10">
+      <p class="font-display text-5xl italic text-accent">{{ 3|stringformat:"02d"|digits }}</p>
+      <h2 class="heading-md mt-6">{% translate "Studio and travel" %}</h2>
+      {% if touchup %}
+        <address class="mt-2 text-sm not-italic text-muted">{{ touchup|tr:"address" }}</address>
+        {% if touchup.maps_url %}<p class="mt-2 text-sm"><a href="{{ touchup.maps_url }}" rel="noopener" target="_blank">{% translate "Open in Google Maps" %}<span class="sr-only"> ({% translate "opens in a new tab" %})</span></a></p>{% endif %}
+        {% if touchup.opening_hours_en %}<p class="mt-3 text-sm"><span class="font-medium">{% translate "Opening hours" %}:</span> {{ touchup|tr:"opening_hours" }}</p>{% endif %}
+      {% endif %}
+      <p class="kicker mt-6">{% translate "We travel to" %}</p>
+      <ul class="mt-3 flex flex-wrap gap-2">
+        {% for area in travel_areas %}<li class="badge">{{ area|tr:"name" }}</li>{% endfor %}
+      </ul>
+      <p class="mt-4 text-xs text-muted">{% translate "Travel is quoted individually and added to your quote." %}</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

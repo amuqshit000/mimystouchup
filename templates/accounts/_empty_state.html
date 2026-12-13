@@ -1,0 +1,6 @@
+{% load i18n %}
+<div class="card mt-8 p-8">
+  <p class="font-semibold">{{ empty_title }}</p>
+  <p class="mt-2 text-sm text-muted">{{ empty_body }}</p>
+  {% if empty_url %}<a href="{{ empty_url }}" class="btn-primary mt-6">{{ empty_cta }}</a>{% endif %}
+</div>

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block robots %}noindex, nofollow{% endblock %}
+{# Sign-in, sign-up, verification and password pages use the site layout. #}
+{% block title %}{% block head_title %}{% endblock head_title %} · {% translate "Mimy's Touchup" %}{% endblock %}
+{% block main %}
+  <section class="container-wide">
+    <div class="hero-card taupe-bg leaf-shadow px-4 py-12 sm:py-20">
+      <div class="card relative mx-auto max-w-lg bg-surface/95 p-7 shadow-2xl backdrop-blur sm:p-10">
+        {% block content %}{% endblock content %}
+      </div>
+    </div>
+  </section>
+  {% block extra_body %}{% endblock extra_body %}
+{% endblock main %}

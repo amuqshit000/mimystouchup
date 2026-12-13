@@ -1,0 +1,10 @@
+{% load i18n core_tags %}
+{# What is paid when. Expects: plan (PaymentPlan or FerryOrder with the same amounts), method #}
+<dl class="space-y-2 text-sm">
+  {% if plan.balance_paisa %}
+    <div class="flex justify-between gap-3"><dt>{% blocktranslate with pct=plan.advance_percent|digits %}Advance now by bKash ({{ pct }}% of the items + delivery){% endblocktranslate %}</dt><dd class="whitespace-nowrap font-semibold">{{ plan.upfront_paisa|bdt }}</dd></div>
+    <div class="flex justify-between gap-3"><dt>{% if method == "cod" %}{% translate "Cash to the courier on delivery" %}{% else %}{% translate "Rest by bKash before dispatch" %}{% endif %}</dt><dd class="whitespace-nowrap">{{ plan.balance_paisa|bdt }}</dd></div>
+  {% else %}
+    <div class="flex justify-between gap-3"><dt>{% translate "Pay in full by bKash" %}</dt><dd class="whitespace-nowrap font-semibold">{{ plan.upfront_paisa|bdt }}</dd></div>
+  {% endif %}
+</dl>
