@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17.7
+        env:
+          POSTGRES_DB: mimystouchup
+          POSTGRES_USER: mimy
+          POSTGRES_PASSWORD: ci-only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U mimy" --health-interval 5s --health-timeout 5s
+          --health-retries 10
+    env:
+      DJANGO_SECRET_KEY: ci-only-not-secret
+      DATABASE_URL: postgres://mimy:ci-only@localhost:5432/mimystouchup
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.14"
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run djlint templates --lint
+      - run: uv run manage.py i18n_sync --check
+      - run: uv run manage.py makemigrations --check --dry-run
+      - run: uv run manage.py tailwind build
+      # django.mo is not committed (it's generated), so build it before the Bangla tests run.
+      - run: uv run manage.py i18n_sync --compile-only
+      - run: uv run pytest
