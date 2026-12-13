@@ -22,8 +22,8 @@ jobs:
       DJANGO_SECRET_KEY: ci-only-not-secret
       DATABASE_URL: postgres://mimy:ci-only@localhost:5432/mimystouchup
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: "3.14"
       - run: uv sync --locked
